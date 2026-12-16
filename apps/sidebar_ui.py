@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import pytz
 import streamlit as st
@@ -326,9 +327,7 @@ def _render_ai_provider_block(
             )
             system_prompts_data["selected"] = selected_name
             selected_content = next((p["content"] for p in prompts_list if p["name"] == selected_name), "")
-            if "qwen_system_prompt" not in st.session_state:
-                st.session_state.qwen_system_prompt = selected_content
-            elif selected_name != st.session_state.get("last_selected_qwen_prompt"):
+            if "qwen_system_prompt" not in st.session_state or selected_name != st.session_state.get("last_selected_qwen_prompt"):
                 st.session_state.qwen_system_prompt = selected_content
             st.session_state.last_selected_qwen_prompt = selected_name
 

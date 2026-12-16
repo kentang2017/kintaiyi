@@ -1,43 +1,104 @@
 name: Upload IPA to App Store Connect
 
+permissions:
+  contents: read
+
 "on":
   workflow_dispatch:
     inputs:
       ipa_url:
-        description: 'Direct download URL of the IPA file (e.g. from a private release)'
+        description: 'Direct HTTPS download URL of the IPA (github.com or GitHub release-asset host)'
         required: true
+      ipa_sha256:
+        description: 'Expected SHA-256 checksum of the IPA (64 hex characters)'
+        required: true
+
+env:
+  FASTLANE_VERSION: '2.243.0'
 
 jobs:
   upload:
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
-      - name: Download IPA
+      - name: Validate inputs and download IPA
         env:
+          IPA_URL: ${{ inputs.ipa_url }}
+          IPA_SHA256: ${{ inputs.ipa_sha256 }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -L -H "Authorization: token $GH_TOKEN" -o app.ipa "${{ github.event.inputs.ipa_url }}"
+          set -euo pipefail
+          umask 077
+          host="$(python3 - <<'PY'
+          import os
+          import re
+          import sys
+          from urllib.parse import urlsplit
+
+          ALLOWED_HOSTS = {
+              "github.com",
+              "objects.githubusercontent.com",
+              "release-assets.githubusercontent.com",
+          }
+          url = os.environ["IPA_URL"]
+          if not re.fullmatch(r"https://[A-Za-z0-9._~:/?&=%+,@-]+", url):
+              sys.exit("ipa_url contains disallowed characters")
+          parts = urlsplit(url)
+          if parts.scheme != "https" or parts.username or parts.password or parts.port:
+              sys.exit("ipa_url must be a plain https URL without credentials or port")
+          if parts.hostname not in ALLOWED_HOSTS:
+              sys.exit(f"ipa_url host not allowed: {parts.hostname}")
+          if not re.fullmatch(r"[0-9a-fA-F]{64}", os.environ["IPA_SHA256"]):
+              sys.exit("ipa_sha256 must be 64 hex characters")
+          print(parts.hostname)
+          PY
+          )"
+
+          if [ "$host" = "github.com" ]; then
+            auth_args=(-H "Authorization: token $GH_TOKEN")
+          else
+            auth_args=()
+          fi
+          # Token is sent only to github.com; curl drops Authorization on cross-host redirects
+          curl --fail --location --proto '=https' --tlsv1.2 --max-redirs 5 \
+            "${auth_args[@]}" -o app.ipa -- "$IPA_URL"
+
+          echo "$IPA_SHA256  app.ipa" | shasum -a 256 -c -
 
       - name: Setup API Key
         env:
           API_KEY_CONTENT: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          echo "$API_KEY_CONTENT" > ~/.appstoreconnect/private_keys/AuthKey_3J23G86C2J.p8
+          set -euo pipefail
+          umask 077
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          key_file="$key_dir/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$API_KEY_CONTENT" > "$key_file"
+          chmod 600 "$key_file"
 
       - name: Upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          gem install fastlane --no-document
-          cat > api_key.json << 'EOF'
-          {
-            "key_id": "3J23G86C2J",
-            "issuer_id": "5a342169-4e29-49ba-b4e3-d463e68cace",
-            "key_filepath": "~/.appstoreconnect/private_keys/AuthKey_3J23G86C2J.p8",
-            "duration": 1200,
-            "in_house": false
-          }
-          EOF
-          ls -la app.ipa
+          set -euo pipefail
+          umask 077
+          gem install fastlane -v "$FASTLANE_VERSION" --no-document
+          key_file="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          jq -n \
+            --arg key_id "$ASC_KEY_ID" \
+            --arg issuer_id "$ASC_ISSUER_ID" \
+            --arg key_filepath "$key_file" \
+            '{key_id: $key_id, issuer_id: $issuer_id, key_filepath: $key_filepath, duration: 1200, in_house: false}' \
+            > api_key.json
           fastlane pilot upload \
             --ipa app.ipa \
             --api_key_path api_key.json \
             --skip_waiting_for_build_processing
+
+      - name: Remove credentials
+        if: always()
+        run: |
+          rm -rf "$HOME/.appstoreconnect" api_key.json app.ipa

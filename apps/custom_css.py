@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import functools
 
-
 # ── Fixed sidebar width (px) — do not expose resize handle ──────────────
 SIDEBAR_WIDTH_PX = 310
 

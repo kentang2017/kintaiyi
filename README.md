@@ -240,17 +240,19 @@ kintaiyi calculate [OPTIONS]
 
 | 參數 Option | 縮寫 | 說明 Description | 預設值 Default |
 |-------------|------|-----------------|---------------|
-| `--year` | `-y` | 公元年 Year | 當前年份 Current |
-| `--month` | `-m` | 月 Month | 當前月份 Current |
-| `--day` | `-d` | 日 Day | 當前日期 Current |
-| `--hour` | `-H` | 時 Hour (0-23) | 當前小時 Current |
-| `--minute` | `-M` | 分 Minute (0-59) | 當前分鐘 Current |
-| `--date` | | 日期 Date (YYYY-MM-DD) | — |
-| `--time` | | 時間 Time (HH:MM) | — |
+| `--year` | `-y` | 公元年 Year | 必填（或用 `--date`）Required (or `--date`) |
+| `--month` | `-m` | 月 Month | 必填（或用 `--date`）Required (or `--date`) |
+| `--day` | `-d` | 日 Day | 必填（或用 `--date`）Required (or `--date`) |
+| `--hour` | `-H` | 時 Hour (0-23) | 必填（或用 `--time`）Required (or `--time`) |
+| `--minute` | `-M` | 分 Minute (0-59) | 必填（或用 `--time`）Required (or `--time`) |
+| `--date` | | 日期 Date (YYYY-MM-DD)，不可與 `--year/--month/--day` 同用 | — |
+| `--time` | | 時間 Time (HH:MM)，不可與 `--hour/--minute` 同用 | — |
 | `--mode` | | 計法模式 Calculation mode | `year` |
 | `--method` | | 古法公式 Classical method (0-3) | `0` |
 | `--output` | `-o` | 輸出格式 Output format (text/json/markdown) | `text` |
 | `--sex` | `-s` | 性別（命法時必填：male/female）Sex (required for life mode) | — |
+
+**時區 Time zone：** 輸入的日期時間視為北京時間（UTC+8）的鐘點，程式不做時區換算，也不會讀取本機時間。Inputs are naive clock times interpreted as UTC+8 (Asia/Shanghai); no conversion is applied and the local clock is never read.
 
 ```bash
 # 查看版本 / Check version

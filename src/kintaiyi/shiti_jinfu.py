@@ -191,7 +191,7 @@ def match_life(taiyi, sex: str, life: dict | None = None, *, plate_ji: int = 4) 
         if key == "主客二參" and {"主參", "客參"} <= all_stars:
             _add(key, title, body, "盤中", {"主參", "客參"})
             continue
-        for star in need:
+        for star in sorted(need):
             if star in focus:
                 where = "命宮" if star in ming_stars else shen_gong_name or "身宮"
                 _add(key, title, body, where, {star})

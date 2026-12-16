@@ -1,52 +1,41 @@
-import os
-import sys
 import base64
 import hashlib
+import os
 from html import escape as html_escape
 
 # Resolve the repository root (one level up from apps/) so that relative paths
 # to assets/ and src/ work regardless of the working directory.
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Ensure the src directory is on the Python path so that the kintaiyi package
-# can be imported when running from the repository root (e.g. on Streamlit Cloud).
-sys.path.insert(0, os.path.join(_REPO_ROOT, "src"))
-
-# Add the apps/ directory to sys.path so that the custom_css module is importable.
-_apps_dir = os.path.dirname(os.path.abspath(__file__))
-if _apps_dir not in sys.path:
-    sys.path.insert(0, _apps_dir)
-
-import streamlit as st
 import datetime
-import pytz
+import json
+import logging
+import urllib.error
+import urllib.request
 from contextlib import contextmanager, redirect_stdout
 from io import StringIO
-import urllib.request
-import urllib.error
-import json
-from kintaiyi import jieqi
-from kintaiyi import kintaiyi
-from kintaiyi import config
+
+import cn2an
+import streamlit as st
+from cn2an import an2cn
+
+from kintaiyi import config, jieqi, kintaiyi
 from kintaiyi.chart_view import (
+    _layer2_gong_order,
     build_chart_view_model,
     build_geju_overlay_svg,
     build_geju_sector_markers,
-    geju_label_css,
-    mark_wenchang_spots_in_svg,
-    wenchang_spot_chart_css,
-    wuxing_theme_chart_css,
     build_guxu_chart_model,
     build_guxu_overlay_svg,
     build_guxu_sector_hints,
     chart_svg_layout,
+    geju_label_css,
     guxu_rotate_layer,
+    mark_wenchang_spots_in_svg,
     sector_panel_layer_labels,
-    _layer2_gong_order,
+    wenchang_spot_chart_css,
+    wuxing_theme_chart_css,
 )
-
-import cn2an
-from cn2an import an2cn
 
 # ── Mobile detection via streamlit-screen-stats ─────────────────────────
 try:
@@ -80,42 +69,44 @@ def _hour_to_zhi(hour: int) -> str:
     """Convert 24h hour to 地支時辰 name (子=23-1, 丑=1-3, ...)."""
     _idx = ((hour + 1) // 2) % 12
     return _ZHI_HOURS[_idx]
-from kintaiyi.guiyun_display import (
-    chong_gua_row,
-    inner_outer_rows,
-    limit_rows,
-)
-from kintaiyi.junshi_display import (
-    wuzhen_bazhen_svg,
-    wuzhen_reference_rows,
-    wuzhen_table_rows,
-)
-from kintaiyi.tongyun_display import apply_tongyun_query, historical_compare
-from kintaiyi.taiyidict import tengan_shiji, su_dist
-from kintaiyi.taiyimishu import taiyi_yingyang
-from kintaiyi.historytext import chistory
 import pandas as pd
-from kintaiyi.cerebras_client import CerebrasClient, DEFAULT_MODEL as DEFAULT_CEREBRAS_MODEL, TokenQuotaExceededError
-from kintaiyi.openai_client import OpenAIClient, DEFAULT_MODEL as DEFAULT_OPENAI_MODEL, TokenQuotaExceededError as OpenAITokenQuotaExceededError
-from kintaiyi.openai_compatible_client import OpenAICompatibleClient, TokenQuotaExceededError as CompatibleTokenQuotaExceededError
-from kintaiyi.game_theory import TaiyiGame, 主方策略列 as _gt_主方策略列, 客方策略列 as _gt_客方策略列
-from custom_css import get_custom_css, get_sidebar_cursor_fix_html, get_top_nav_html, get_sidebar_brand_html
-from sidebar_ui import render_grok_sidebar
-from chart_layout import (
+
+from apps.chart_layout import (
     build_chart_print_meta,
     render_chart_mobile_params,
     render_chart_side_panel,
     render_chart_stage_open,
 )
-from hex_timeline import render_hex_timeline, render_classic_reading
-from yun_timeline import render_yun_section
-from history_timeline import render_history_timeline, format_year_label
-from history_examples import HISTORY_EVENTS
-from tutorial_guide import render_tutorial_guide
-from disaster_stats import render_disaster_stats
-from instruction_guide import render_instruction_guide
-from guji_bibliography import render_guji_bibliography
-from links_page import render_links_page
+from apps.custom_css import get_custom_css, get_sidebar_brand_html, get_top_nav_html
+from apps.disaster_stats import render_disaster_stats
+from apps.guji_bibliography import render_guji_bibliography
+from apps.hex_timeline import render_classic_reading, render_hex_timeline
+from apps.history_examples import HISTORY_EVENTS
+from apps.history_timeline import format_year_label, render_history_timeline
+from apps.instruction_guide import render_instruction_guide
+from apps.links_page import render_links_page
+from apps.sidebar_ui import render_grok_sidebar
+from apps.tutorial_guide import render_tutorial_guide
+from apps.yun_timeline import render_yun_section
+from kintaiyi.cerebras_client import CerebrasClient, TokenQuotaExceededError
+from kintaiyi.guiyun_display import (
+    chong_gua_row,
+    inner_outer_rows,
+    limit_rows,
+)
+from kintaiyi.historytext import chistory
+from kintaiyi.junshi_display import (
+    wuzhen_bazhen_svg,
+    wuzhen_reference_rows,
+    wuzhen_table_rows,
+)
+from kintaiyi.openai_client import OpenAIClient
+from kintaiyi.openai_client import TokenQuotaExceededError as OpenAITokenQuotaExceededError
+from kintaiyi.openai_compatible_client import OpenAICompatibleClient
+from kintaiyi.openai_compatible_client import TokenQuotaExceededError as CompatibleTokenQuotaExceededError
+from kintaiyi.taiyidict import su_dist, tengan_shiji
+from kintaiyi.taiyimishu import taiyi_yingyang
+from kintaiyi.tongyun_display import apply_tongyun_query, historical_compare
 
 # 5=太乙命法(魔改·分計落宮)  6=太乙命法(時計落宮)
 LIFE_CHART_STYLES = frozenset({5, 6})
@@ -414,7 +405,6 @@ def _render_zhao_you_songs(zhao_you: dict, *, preview: int = 6) -> None:
 
 import re
 
-
 # 更新項目分類關鍵字（依優先順序判斷：修復 > 新增 > 優化）
 _CHANGELOG_TAG_RULES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("fix", "修復", ("修正", "修復", "修補", "更正", "bug", "Bug", "BUG")),
@@ -566,7 +556,6 @@ TRANSLATIONS = {
         "three_five_more": "展開全文",
         "chart_method_hint": "選擇太乙計式",
         "acc_years_hint": "積年法",
-        "debug_info": "Session State",
         "param_header": "排盤參數設置",
         "year": "年",
         "month": "月",
@@ -820,6 +809,8 @@ TRANSLATIONS = {
         "ai_analyze_btn": "🔍 使用AI分析排盤結果",
         "ai_analyzing": "AI正在分析太乙排盤結果...",
         "ai_key_missing": "CEREBRAS_API_KEY 未設置，請在 .streamlit/secrets.toml 或環境變量中設置。",
+        "ai_shared_quota_exceeded": "⚠️ 本次會話的共用 AI 額度已用完。請在側邊欄改用自備 API key，或稍後再試。",
+        "ai_input_too_long": "⚠️ 訊息過長，請縮短後再試（上限 {} 字）。",
         "ai_error": "調用AI時發生錯誤：{}",
         "ai_quota_exceeded": "⚠️ Cerebras API 每日 Token 配額已用盡，請稍後再試或降低「最大生成 Tokens」設定。",
         "ai_openai_quota_exceeded": "⚠️ OpenAI API 配額已用盡或速率受限，請稍後再試。",
@@ -899,7 +890,6 @@ TRANSLATIONS = {
         "three_five_more": "Show full text",
         "chart_method_hint": "Select Taiyi method",
         "acc_years_hint": "Accumulation method",
-        "debug_info": "Session State",
         "param_header": "Chart Parameters",
         "year": "Year",
         "month": "Month",
@@ -1153,6 +1143,8 @@ TRANSLATIONS = {
         "ai_analyze_btn": "🔍 Analyze with AI",
         "ai_analyzing": "AI is analyzing the Taiyi chart...",
         "ai_key_missing": "CEREBRAS_API_KEY not set. Please set it in .streamlit/secrets.toml or environment variables.",
+        "ai_shared_quota_exceeded": "⚠️ The shared AI quota for this session is used up. Switch to your own API key in the sidebar, or try again later.",
+        "ai_input_too_long": "⚠️ Message too long, please shorten it (limit {} characters).",
         "ai_error": "Error calling AI: {}",
         "ai_quota_exceeded": "⚠️ Cerebras API daily token quota exceeded. Please try again later or reduce the 'Max Generation Tokens' setting.",
         "ai_openai_quota_exceeded": "⚠️ OpenAI API quota exceeded or rate-limited. Please try again later.",
@@ -1235,6 +1227,11 @@ def to(option):
 # Cerebras Model Options
 # Maximum number of recent chat messages to include as context for the LLM
 _MAX_CHAT_HISTORY = 20
+# Limits applied only to the shared (owner-funded) Cerebras key
+_SHARED_KEY_SESSION_LIMIT = 10
+_SHARED_KEY_MAX_TOKENS = 1024
+_SHARED_KEY_MAX_INPUT_CHARS = 2000
+logger = logging.getLogger(__name__)
 
 CEREBRAS_MODEL_OPTIONS = [
     "gpt-oss-120b",
@@ -1313,9 +1310,9 @@ def load_system_prompts():
         "4. 提供實用的建議或應對策略。\n"
         "請以清晰的結構（分段、標題）呈現，語言專業且易懂，適當引用歷史案例或經典理論。"
     )
-    
+
     try:
-        with open(SYSTEM_PROMPTS_FILE, "r", encoding="utf-8-sig") as f:
+        with open(SYSTEM_PROMPTS_FILE, encoding="utf-8-sig") as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
         default_data = {
@@ -1351,7 +1348,7 @@ def get_file_content_as_string(base_url, path):
     """從指定 URL 獲取文件內容並返回字符串"""
     url = base_url + path
     try:
-        response = urllib.request.urlopen(url)
+        response = urllib.request.urlopen(url, timeout=15)
         return response.read().decode("utf-8")
     except urllib.error.HTTPError as e:
         return f"⚠️ 無法載入內容 ({url}): HTTP {e.code}"
@@ -1728,7 +1725,7 @@ def _build_chart_meta(
         "export_follow_label": "關注「探究三式」微信公眾號 / 微信 gnatnek",
         "export_qrcode": _load_export_qrcode_data_uri(),
         "export_storage_key": hashlib.md5(
-            f"{export_title}|{results.get('gz', '')}|{results.get('lunard', '')}|{results.get('style', '')}|{results.get('tn', '')}|{is_life_chart}".encode("utf-8")
+            f"{export_title}|{results.get('gz', '')}|{results.get('lunard', '')}|{results.get('style', '')}|{results.get('tn', '')}|{is_life_chart}".encode()
         ).hexdigest(),
         "ui": ui_out,
     }
@@ -1983,7 +1980,7 @@ def _render_taiyi_chart(svg: str, num: int, chart_meta: dict, interactive: bool)
         f"{svg}|{interactive}|{chart_meta.get('show_geju_markers')}|"
         f"{chart_meta.get('geju_overlay_svg', '')}|{chart_meta.get('show_guxu_overlay')}|"
         f"{chart_meta.get('guxu_overlay_svg', '')}|{chart_meta.get('wuxing_color')}|"
-        f"{sector_panel_json}".encode("utf-8")
+        f"{sector_panel_json}".encode()
     ).hexdigest()[:10]
     initial_style_mode = "wuxing" if chart_meta.get("wuxing_color") else "traditional"
     container_id = f"taiyi-shell-{component_key}"
@@ -4073,7 +4070,7 @@ def gen_results(my, mm, md, mh, mmin, style, tn, sex_o, tc):
     dgua = ty.day_gua()[1]
     hgua = ty.hour_gua()[1]
     mingua = ty.minute_gua()[1]
-    
+
     return {
         "ttext": ttext,
         "kook": kook,
@@ -4823,11 +4820,22 @@ if user_input := st.chat_input(t("chat_placeholder")):
                         st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})
         else:
             cerebras_api_key = st.secrets.get("CEREBRAS_API_KEY") or os.getenv("CEREBRAS_API_KEY")
+            _shared_calls = st.session_state.get("shared_ai_calls", 0)
             if not cerebras_api_key:
                 error_msg = t("ai_key_missing")
                 st.error(error_msg)
                 st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})
+            elif len(user_input) > _SHARED_KEY_MAX_INPUT_CHARS:
+                error_msg = t("ai_input_too_long").format(_SHARED_KEY_MAX_INPUT_CHARS)
+                st.error(error_msg)
+                st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})
+            elif _shared_calls >= _SHARED_KEY_SESSION_LIMIT:
+                error_msg = t("ai_shared_quota_exceeded")
+                st.error(error_msg)
+                st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})
             else:
+                # Count before the call so failed attempts also consume the quota
+                st.session_state["shared_ai_calls"] = _shared_calls + 1
                 with st.spinner(t("chat_thinking")):
                     try:
                         client = CerebrasClient(api_key=cerebras_api_key)
@@ -4839,7 +4847,7 @@ if user_input := st.chat_input(t("chat_placeholder")):
                         api_params = {
                             "messages": messages,
                             "model": st.session_state.get("cerebras_model_selector", CEREBRAS_MODEL_OPTIONS[0]),
-                            "max_tokens": st.session_state.get("qwen_max_tokens", 8192),
+                            "max_tokens": min(st.session_state.get("qwen_max_tokens", _SHARED_KEY_MAX_TOKENS), _SHARED_KEY_MAX_TOKENS),
                             "temperature": st.session_state.get("qwen_temperature", 0.7),
                         }
                         response = client.get_chat_completion(**api_params)
@@ -4851,6 +4859,8 @@ if user_input := st.chat_input(t("chat_placeholder")):
                         st.error(error_msg)
                         st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})
                     except Exception as e:
-                        error_msg = t("ai_error").format(str(e))
+                        # Full details go to server logs only; visitors see the exception type
+                        logger.exception("Shared Cerebras call failed")
+                        error_msg = t("ai_error").format(type(e).__name__)
                         st.error(error_msg)
                         st.session_state.chat_messages.append({"role": "assistant", "content": error_msg})

@@ -84,3 +84,36 @@ def test_calculate_invalid_date():
 def test_calculate_invalid_time():
     result = runner.invoke(app, ["calculate", "--date", "2026-03-24", "--time", "bad"])
     assert result.exit_code != 0
+
+
+def test_calculate_date_conflicts_with_year_component():
+    result = runner.invoke(
+        app, ["calculate", "--date", "2026-03-24", "--year", "1999", "--time", "12:30", "--mode", "year"]
+    )
+    assert result.exit_code != 0
+    assert "--date cannot be combined" in result.output
+
+
+def test_calculate_time_conflicts_with_hour_component():
+    result = runner.invoke(
+        app, ["calculate", "--date", "2026-03-24", "--time", "12:30", "--hour", "1", "--mode", "year"]
+    )
+    assert result.exit_code != 0
+    assert "--time cannot be combined" in result.output
+
+
+def test_calculate_method_out_of_range_is_rejected():
+    result = runner.invoke(
+        app, ["calculate", "--date", "2026-03-24", "--time", "12:30", "--mode", "year", "--method", "4"]
+    )
+    assert result.exit_code != 0
+
+
+def test_calculate_out_of_range_calendar_date_gives_friendly_error():
+    result = runner.invoke(
+        app,
+        ["calculate", "--year", "2023", "--month", "2", "--day", "29", "--hour", "12", "--minute", "0", "--mode", "year"],
+    )
+    assert result.exit_code != 0
+    assert "out of range" in result.output
+    assert "Traceback" not in result.output

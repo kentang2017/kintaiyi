@@ -267,16 +267,16 @@ def _summary_articles_html(ctx: dict) -> str:
         )
 
     parts = [
-        f'<article class="grok-card-v2 chart-side-hero">',
+        '<article class="grok-card-v2 chart-side-hero">',
         f'<p class="grok-card-v2-title">{html_escape(t("chart_summary"))}</p>',
         f'<div class="chart-meta-gz-row">{pillars_html}</div>',
         secondary_html,
         "</article>",
-        f'<article class="grok-card-v2 grok-card-v2-bureau">',
+        '<article class="grok-card-v2 grok-card-v2-bureau">',
         f'<p class="grok-card-v2-title">{html_escape(t("kook_label"))}</p>',
         f'<p class="grok-card-v2-value grok-card-v2-bureau-line">{html_escape(ctx["bureau_line"])}</p>',
         "</article>",
-        f'<article class="grok-card-v2 grok-card-v2-three-five">',
+        '<article class="grok-card-v2 grok-card-v2-three-five">',
         f'<p class="grok-card-v2-title">{html_escape(t("three_five"))}</p>',
         ctx["three_five_body"],
         "</article>",

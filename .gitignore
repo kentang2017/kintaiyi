@@ -34,3 +34,9 @@ htmlcov/
 
 # Ruff
 .ruff_cache/
+
+# Secrets (never commit real keys; see .streamlit/secrets.toml.example)
+.streamlit/secrets.toml
+.env
+.env.*
+!.env.example
