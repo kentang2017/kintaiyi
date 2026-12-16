@@ -10,17 +10,19 @@ import re
 from datetime import date, timedelta
 from html import escape as _esc
 
+# ── 負數年份（公元前）日期支援 ─────────────────────────────
+import sxtwl as _sxtwl
+
 from kintaiyi import config
+from kintaiyi.game_theory import TaiyiGame
+from kintaiyi.game_theory import 主方策略列 as _gt_主方策略列
+from kintaiyi.game_theory import 客方策略列 as _gt_客方策略列
 from kintaiyi.guiyun_display import chong_gua_row, inner_outer_rows, limit_rows
 from kintaiyi.junshi_display import (
     wuzhen_bazhen_svg,
     wuzhen_reference_rows,
     wuzhen_table_rows,
 )
-from kintaiyi.game_theory import TaiyiGame, 主方策略列 as _gt_主方策略列, 客方策略列 as _gt_客方策略列
-
-# ── 負數年份（公元前）日期支援 ─────────────────────────────
-import sxtwl as _sxtwl
 
 
 def _html_table(rows: list[dict], *, headers: list[str] | None = None) -> str:
@@ -48,7 +50,7 @@ class _SafeDate:
         self._day = day
 
     @classmethod
-    def _from_jd(cls, jd: float) -> "_SafeDate":
+    def _from_jd(cls, jd: float) -> _SafeDate:
         t = _sxtwl.JD2DD(jd)
         return cls(int(t.Y), int(t.M), int(t.D))
 
@@ -70,11 +72,11 @@ class _SafeDate:
         # JD 0 = Monday (Julian Day week cycle: JD mod 7 -> 0=Monday)
         return int(jd + 0.5) % 7
 
-    def __add__(self, other: timedelta) -> "_SafeDate":
+    def __add__(self, other: timedelta) -> _SafeDate:
         jd = _sxtwl.toJD(_sxtwl.Time(self._year, self._month, self._day, 12, 0, 0))
         return self._from_jd(jd + other.days)
 
-    def __radd__(self, other: timedelta) -> "_SafeDate":
+    def __radd__(self, other: timedelta) -> _SafeDate:
         return self.__add__(other)
 
     def __sub__(self, other):

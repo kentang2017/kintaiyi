@@ -6,11 +6,14 @@ Created on Tue May  9 20:32:01 2023
 """
 
 import re
+import logging
 import math
 import datetime
 from itertools import cycle, repeat
 import sxtwl
 from sxtwl import fromSolar
+
+logger = logging.getLogger(__name__)
 #from . import config
 #import config
 
@@ -89,8 +92,8 @@ def find_jieqi_date(year, name):
                 t = sxtwl.JD2DD(day.getJieQiJD())
                 if jqmc[idx - 1] == name:
                     return (t.Y, t.M, t.D)
-        except Exception:
-            pass
+        except (ValueError, IndexError, OverflowError) as exc:
+            logger.debug("find_jieqi_date: skipped day offset %s: %s", jd, exc)
     return None
 
 def shichen_ju(year, month, day, hour):
@@ -170,8 +173,25 @@ def _precise_month_gz(year, month, day, hour, minute, fallback_mtg):
                 di_zhi[prev.getMonthGZ().dz]
             )
         return fallback_mtg
-    except Exception:
+    except (ValueError, IndexError, OverflowError) as exc:
+        logger.warning("precise month pillar unavailable for %s-%s-%s %s:%s: %s", year, month, day, hour, minute, exc)
         return fallback_mtg
+
+
+def precise_year_gz(cdate, year, month, day, hour, minute, fallback_ytg):
+    """立春當日，交節時刻前仍用上一年干支（sxtwl 只按日判斷年柱）。
+
+    *cdate* 為已經過 23 時換日處理的 sxtwl 日期；*year*…*minute* 為原始輸入時間。
+    """
+    if not cdate.hasJieQi() or jqmc[cdate.getJieQi() - 1] != "立春":
+        return fallback_ytg
+    t = sxtwl.JD2DD(cdate.getJieQiJD())
+    jq_dt = _safe_datetime(t.Y, t.M, t.D, int(t.h), round(t.m))
+    curr_dt = _safe_datetime(year, month, day, hour, minute)
+    if curr_dt < jq_dt:
+        prev = cdate.before(1)
+        return "{}{}".format(tian_gan[prev.getYearGZ().tg], di_zhi[prev.getYearGZ().dz])
+    return fallback_ytg
 
 
 # sxtwl 節氣索引與 jqmc 名稱的對應表
@@ -259,7 +279,7 @@ def get_jieqi_start_date(year, month, day, hour, minute):
                 "年": t.Y, "月": t.M, "日": t.D,
                 "時": int(t.h), "分": round(t.m),
                 "節氣": jqmc[jq_index - 1],
-                "時間": datetime.datetime(t.Y, t.M, t.D, int(t.h), round(t.m))
+                "時間": _safe_datetime(t.Y, t.M, t.D, int(t.h), round(t.m))
             }
             
 def get_before_jieqi_start_date(year, month, day, hour, minute):
@@ -330,7 +350,7 @@ def jq(year, month, day, hour, minute):
         else:
             raise ValueError(f"Current datetime {current_datetime} not within any valid jieqi period")
     except Exception as e:
-        raise ValueError(f"Error in jq for {year}-{month}-{day} {hour}:{minute}: {str(e)}")
+        raise ValueError(f"Error in jq for {year}-{month}-{day} {hour}:{minute}: {e}") from e
 
 def ke_jiazi_d(hour):
     t = [f"{h}:{m}0" for h in range(24) for m in range(6)]
@@ -442,6 +462,7 @@ def gangzhi(year, month, day, hour, minute):
         # 精確交節時刻判斷月柱（例如 2026-09-07 16:30 在白露前 → 丙申月）
         mTG1 = _precise_month_gz(year, month, day, hour, minute, mTG)
     hTG1 = find_lunar_hour(dTG).get(hTG[1])
+    yTG = precise_year_gz(cdate, year, month, day, hour, minute, yTG)
     zi = gangzhi1(year, month, day, 0, 0)[3]
     if minute < 10 and minute >=0:
         reminute = "00"

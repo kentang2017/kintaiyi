@@ -10,12 +10,16 @@ import os
 import time
 import math
 import json
+import logging
 import itertools
 import datetime
 from datetime import date
 from cn2an import an2cn, cn2an
 from .taiyidict import tengan_shiji, su_dist, shiji_ershiba_she
 from . import kinliuren
+from .models import ChartInput, JiStyle, TaiyiMethod, parse_enum
+
+logger = logging.getLogger(__name__)
 from . import config
 from . import chart
 from . import guiyun
@@ -34,7 +38,7 @@ from .tiaonuo import (
 
 
 _BASE = os.path.abspath(os.path.dirname(__file__))
-_SIGN_TO_BRANCH = dict(zip(range(12), "戌酉申未午巳辰卯寅丑子亥"))
+
 
 # 預計算資料表（取代 astropy/ephem 的天文計算）
 with open(os.path.join(_BASE, "data", "xiu_degrees_data.json"), encoding="utf-8") as _f:
@@ -219,7 +223,8 @@ def _lon_to_branch(lon, year=None):
     """
     try:
         degrees = get_xiu_degrees(int(year)) if year is not None else None
-    except Exception:
+    except (TypeError, ValueError) as exc:
+        logger.warning("xiu degrees unavailable for year %s, using default table: %s", year, exc)
         degrees = None
     xiu = _lon_to_xiu_name(lon, degrees=degrees)
     return _XIU_TO_BRANCH.get(xiu, _SIGN_TO_BRANCH[int(_norm_deg(lon) // 30) % 12])
@@ -330,13 +335,18 @@ def _days_between(year, month, day, hour, minute, ref_year, ref_month, ref_day):
 
 
 class Taiyi:
-    """太乙起盤主要函數"""
+    """太乙起盤主要函數
+
+    年、月、日、時、分皆為北京時間（UTC+8）的鐘點，不做時區換算，亦不讀取本機時間。
+    """
     def __init__(self, year, month, day, hour, minute):
-        self.year = year
-        self.month = month
-        self.day = day
-        self.hour = hour
-        self.minute = minute
+        chart = ChartInput(year, month, day, hour, minute)
+        self.input = chart
+        self.year = chart.year
+        self.month = chart.month
+        self.day = chart.day
+        self.hour = chart.hour
+        self.minute = chart.minute
         self.door = list("開休生傷杜景死驚")
         # Cache for expensive computations
         self.cache = {}
@@ -978,23 +988,6 @@ class Taiyi:
         overall = str(res.keys())[11:].replace("([","").replace("'","").replace("])","").replace(" ", "").split(",")
         return {overall[i]:rrres[i] for i in range(0,17)}
 
-    def stars_descriptions_text(self, ji_style, taiyi_acumyear):
-        """星將描述"""
-        alld = self.sixteen_gong(ji_style, taiyi_acumyear)
-        return "\n\n".join(f"【{key}】\n{', '.join(value) if value else '無'}" for key, value in alld.items())
-
-    def year_chin(self):
-        """太歲禽星"""
-        chin_28_stars_code = dict(zip(range(1, 29), config.su))
-        lunar = self._get_lunar_date()
-        year = lunar.get("年")
-        month = lunar.get("月")
-        if month in ("十二月", "十一月") and jieqi.jq(self.year, self.month, self.day, self.hour, self.minute) != "立春":
-            get_year_chin_number = (year - 1 + 15) % 28 or 28
-        else:
-            get_year_chin_number = (year + 15) % 28 or 28
-        return chin_28_stars_code.get(get_year_chin_number)
-
     def kingbase(self, ji_style, taiyi_acumyear):
         """君基"""
         king_base = (self.accnum(ji_style, taiyi_acumyear) + 250) % 360 // 30 or 1
@@ -1287,7 +1280,7 @@ class Taiyi:
 
     def flybird_wl(self,ji_style, taiyi_acumyear):
         """推太乙風雲飛鳥助戰法"""
-        fb = config.flybird(taiyi_acumyear)
+        fb = config.flybird(self.accnum(ji_style, taiyi_acumyear))
         hg = self.home_general(ji_style, taiyi_acumyear)
         ag = self.away_general(ji_style, taiyi_acumyear)
         hvg = self.home_vgen(ji_style, taiyi_acumyear)
@@ -1371,7 +1364,7 @@ class Taiyi:
         hguan = config.multi_key_dict_get(config.nayin_wuxing, config.gangzhi(self.year, self.month, self.day, self.hour, self.minute)[3])
         if hguan == wc_f:
             guan = "主關"
-        if hguan == sj_f:
+        elif hguan == sj_f:
             guan = "客關"
         else:
             guan = "關"
@@ -1384,6 +1377,7 @@ class Taiyi:
             return guan + "得主人，客勝"
         if relation in ["比和","生我","我生"]:
             return guan + relation + "，和"
+        raise ValueError(f"unknown wuxing relation for skyeyes={wan_c!r}, sf={shi_ji!r}")
 
     def geteightdoors(self, ji_style, taiyi_acumyear):
         """推八門分佈"""
@@ -1607,7 +1601,8 @@ class Taiyi:
                     _moon = _eph.Moon()
                     _moon.compute(_obs)
                     ref_lon = float(_eph.Ecliptic(_moon).lon) * 180.0 / 3.14159265358979
-                except Exception:
+                except (ImportError, ValueError, RuntimeError) as exc:
+                    logger.debug("ephem moon longitude unavailable, using Kepler model: %s", exc)
                     ref_lon = _moon_lon(T)
                 # branch 直接從 ephem 經度算（find_stars 的 Kepler 月branch 在古日期不準）
                 ref_branch = _BRANCH_12[(int(ref_lon // 30) % 12 - 4) % 12]
@@ -1651,7 +1646,8 @@ class Taiyi:
             if rotate_28 > 180.0:
                 rotate_28 -= 360.0
             return rotate_28
-        except Exception:
+        except (ValueError, KeyError, IndexError) as exc:
+            logger.warning("28-xiu rotation could not be computed, using 0.0: %s", exc)
             return 0.0
 
     def _compute_planet_angles(self):
@@ -1683,8 +1679,8 @@ class Taiyi:
                 lon = float(_ephem.Ecliptic(body).lon) * 180.0 / 3.14159265358979
                 result.append((_SHORT[name], lon))
             return result
-        except Exception:
-            # Fallback: Kepler 低精度
+        except (ImportError, ValueError, RuntimeError) as exc:
+            logger.warning("ephem planet positions unavailable, using Kepler fallback: %s", exc)
             try:
                 h = float(self.hour) + float(self.minute or 0) / 60.0
                 jd = _julian_day(self.year, self.month, self.day, h if h == h else 12.0)
@@ -1695,7 +1691,8 @@ class Taiyi:
                 for name, p in _PLANET_ELEMENTS.items():
                     result.append((_SHORT[name], _kepler_geo_lon(T, p)))
                 return result
-            except Exception:
+            except (ValueError, KeyError, ZeroDivisionError) as exc:
+                logger.warning("Kepler planet fallback failed: %s", exc)
                 return []
 
     def gen_gong(self, ji_style, taiyi_acumyear, tenching): #有十精1, 無十精0
@@ -1978,6 +1975,8 @@ class Taiyi:
         return text
     
     def taiyi_life(self, sex, plate_ji: int = 4, use_minute_for_life: bool = False):
+        if sex not in ("男", "女"):
+            raise ValueError(f"sex must be '男' or '女', got {sex!r}")
         gz = config.gangzhi(self.year, self.month, self.day, self.hour, self.minute)
         yz = gz[0][1]
         mz = gz[1][1]
@@ -2238,6 +2237,8 @@ class Taiyi:
             分析結果由 TaiyiGame 類別生成，以古法「推主客相闗法」及「七大兵法格局」
             為本，輔以現代零和博弈論 Nash 均衡與線性規劃運籌博弈原理。
         """
+        ji_style = int(parse_enum(JiStyle, "ji_style", ji_style))
+        taiyi_acumyear = int(parse_enum(TaiyiMethod, "taiyi_acumyear", taiyi_acumyear))
         _geju = self.shi_geju(ji_style, taiyi_acumyear)
         _three_doors = self.threedoors(ji_style, taiyi_acumyear)
         _five_gens = self.fivegenerals(ji_style, taiyi_acumyear)
@@ -2264,7 +2265,8 @@ class Taiyi:
             tiaonuo = tiaonuo_detail.get("朓胸定數")
             da_tui = tiaonuo_detail.get("定朔大餘進退")
             ding_xiao_yu = tiaonuo_detail.get("定朔小餘")
-        except Exception:
+        except (ImportError, ValueError, KeyError, TypeError) as exc:
+            logger.warning("tiaonuo detail unavailable: %s", exc)
             ru_day = ru_yu = tiaonuo = da_tui = ding_xiao_yu = None
             tiaonuo_detail = {}
 

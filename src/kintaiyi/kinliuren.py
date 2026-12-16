@@ -7,6 +7,7 @@ Created on Sun Dec  22 16:22:37 2019
 """
 from collections import Counter
 import re, itertools, time
+from . import jiuzongmen
 
 def jiazi():
     Gan, Zhi = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
@@ -118,6 +119,10 @@ class Liuren():
         return list(duplicates)
 
     
+    def dominant_wuxing(self, sike, min_count):
+        counts = Counter(self.Ganzhiwuxing(c) for item in sike for c in item)
+        return next((w for w, n in counts.items() if n >= min_count), None)
+
     def Max(self, list):
         if len(list) == 1:
             return list[0]
@@ -815,7 +820,7 @@ class Liuren():
                                         if self.Ganzhiwuxing(self.daygangzhi[0])==self.Ganzhiwuxing(self.hourgangzhi[1]):
                                             findtrue = ["涉害", "從革", self.find_three_pass(self.all_sike()[1][0])]
                                         if self.Ganzhiwuxing(self.daygangzhi[1])==self.Ganzhiwuxing(self.hourgangzhi[1]):
-                                            if self.Ganzhiwuxing(self.hourgangzhi[0]) in  [char for char, count in Counter([self.Ganzhiwuxing(char) for item in sike for char in item]).items() if count >= 3][0]:
+                                            if self.Ganzhiwuxing(self.hourgangzhi[0]) == self.dominant_wuxing(sike, 3):
                                                 findtrue = ["涉害", "斬關登三天", self.find_three_pass(self.all_sike()[0][1])]
                                             if self.Ganzhiwuxing(self.hourgangzhi[1]) in  [char for char, count in Counter([self.Ganzhiwuxing(char) for item in sike for char in item]).items() if count >= 3]:
                                                 findtrue = ["比用", "退茹三奇", self.find_three_pass(self.all_sike()[2][0])]
@@ -1262,7 +1267,7 @@ class Liuren():
                     elif self.find_sike_relations()[5] == "生":
                         if self.Ganzhiwuxing(self.daygangzhi[1]) ==  self.Ganzhiwuxing(self.hourgangzhi[1]):
                             if hourganzhi_yy == "陽":
-                                if [char for char, count in Counter([self.Ganzhiwuxing(char) for item in sike for char in item]).items() if count > 2][0] == self.Ganzhiwuxing(self.hourgangzhi[1]):
+                                if self.dominant_wuxing(sike, 3) == self.Ganzhiwuxing(self.hourgangzhi[1]):
                                     result = ["涉害", "曲直", self.find_three_pass(self.find_sike_relations()[7][2][1][0])]
                                 else:
                                     result = ["涉害", "見機", self.find_three_pass(self.find_sike_relations()[7][2][0][0])]
@@ -1443,22 +1448,16 @@ class Liuren():
         elif self.find_sike_relations()[2].count("尅") > 1:
             filterlist = [sike[i][0] for i in self.duplicates(self.find_sike_relations()[2], "尅")]
             filterlist2 = [self.gangzhi_yinyang(b) for b in filterlist]
-            nn_list = []
-            for n in filterlist2:
-                if n == dayganzhi_yy:
-                    p = "True"
+            nn_list = ["True" if n == dayganzhi_yy else "False" for n in filterlist2]
+            if nn_list.count('True') > 0:
+                chuchuan = ["遙尅","蒿矢", self.find_three_pass(filterlist[nn_list.index('True')])]
+                return chuchuan
+            elif nn_list.count('False') > 0:
+                if self.Ganzhiwuxing(self.daygangzhi[0]) == self.Ganzhiwuxing(self.hourgangzhi[0]):
+                    chuchuan = ["遙尅","元胎", self.find_three_pass(sike[0][1])]
                 else:
-                    p = "False"
-                nn_list.append(p)
-                if nn_list.count('True') > 0:
-                    chuchuan = ["遙尅","蒿矢", self.find_three_pass(sike[nn_list.index('True')][0] )] or  ["遙尅","蒿矢", self.find_three_pass(sike[nn_list.index('False')][0] )]
-                    return chuchuan
-                elif nn_list.count('False') > 0:
-                    if self.Ganzhiwuxing(self.daygangzhi[0]) == self.Ganzhiwuxing(self.hourgangzhi[0]):
-                        chuchuan = ["遙尅","元胎", self.find_three_pass(sike[0][1])] 
-                    else:
                         chuchuan = ["遙尅","蒿矢", self.find_three_pass(self.daygangzhi[1])] 
-                    return chuchuan
+                return chuchuan
         elif self.find_sike_relations()[2].count("被尅") == 1:
             chuchuan = ["遙尅","彈射", self.find_three_pass(sike[self.find_sike_relations()[2].index("被尅")][0] )]
             return chuchuan
@@ -1863,10 +1862,14 @@ class Liuren():
         elif rotation_results == "逆佈":
             return dict(zip(new_zhi_list_guiren, self.new_list(list(reversed(self.sky_generals)), "貴")))
     
+    def jiuzong(self):
+        sky_on_jigong = self.sky_n_earth_list()[self.shigangjigong[self.daygangzhi[0]]]
+        p = jiuzongmen.pick(self.daygangzhi, sky_on_jigong)
+        group = "賊克" if p["name"] in ("元首", "重審") else p["name"]
+        return (p["name"], group, p["three"])
+
     def result(self, num):
-        answer =  [self.zeike(), self.biyung(), self.shehai(), self.yaoke(), self.maosing(), self.bieze(), self.bazhuan(), self.fuyin()]
-        nouse = ["不適用，或試他法" ]
-        ju_three_pass = [i for i in answer if i not in nouse] 
+        ju_three_pass = [self.jiuzong()]
         sky_earth = self.sky_n_earth_list()
         sky = list(sky_earth.values())
         earth = list(sky_earth.keys())
@@ -1887,9 +1890,7 @@ class Liuren():
         return {"農曆月":self.cmonth, "節氣":self.jieqi, "日期":self.daygangzhi+"日"+self.hourgangzhi+"時", "格局":ju, "日馬": dyima, "三傳":three_pass, "四課":sike, "天地盤":sky_earth_guiren_dict, "地轉天盤":sky_earth, "地轉天將": earth_to_general }
 
     def result_d(self, num):
-        answer =  [self.zeike(), self.biyung(), self.shehai(), self.yaoke(), self.maosing(), self.bieze(), self.bazhuan(), self.fuyin()]
-        nouse = ["不適用，或試他法" ]
-        ju_three_pass = [i for i in answer if i not in nouse] 
+        ju_three_pass = [self.jiuzong()]
         sky_earth = self.sky_n_earth_list()
         sky = list(sky_earth.values())
         earth = list(sky_earth.keys())
@@ -1910,9 +1911,7 @@ class Liuren():
         return {"農曆月":self.cmonth, "節氣":self.jieqi, "日期":self.daygangzhi+"月"+self.hourgangzhi+"日", "格局":ju, "日馬": dyima, "三傳":three_pass, "四課":sike, "天地盤":sky_earth_guiren_dict, "地轉天盤":sky_earth, "地轉天將": earth_to_general }
 
     def result_m(self, num):
-        answer =  [self.zeike(), self.biyung(), self.shehai(), self.yaoke(), self.maosing(), self.bieze(), self.bazhuan(), self.fuyin()]
-        nouse = ["不適用，或試他法" ]
-        ju_three_pass = [i for i in answer if i not in nouse]
+        ju_three_pass = [self.jiuzong()]
         sky_earth = self.sky_n_earth_list()
         sky = list(sky_earth.values())
         earth = list(sky_earth.keys())

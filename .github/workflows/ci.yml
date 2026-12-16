@@ -30,3 +30,19 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest --tb=short -q
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build --wheel --outdir dist .
+      - name: Smoke test in a clean virtualenv
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/clean/bin/python -c "import kintaiyi; from kintaiyi.kintaiyi import Taiyi; assert kintaiyi.__version__ != ''; assert len(Taiyi(2026, 12, 16, 8, 0).pan(0, 0)) > 0; print('ok', kintaiyi.__version__)"

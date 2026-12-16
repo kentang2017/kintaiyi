@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0", "setuptools-scm>=8.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.2.4"
 description = "Python 太乙神數排盤工具 - Taiyi Shenshu Divination Calculator"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "kentang", email = "kinyeah@gmail.com"},
 ]
@@ -22,44 +23,42 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: Chinese (Traditional)",
     "Topic :: Scientific/Engineering",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "pendulum>=2.1.2",
     "sxtwl>=2.0.6",
-    "ephem>=4.1.3",
     "cn2an>=0.5.23",
-    "pytz>=2025.2",
+    "ephem>=4.1.3",
     "bidict>=0.22.1",
     "drawsvg>=2.3.0",
-    "astropy>=6.0.1",
 ]
 
 [project.optional-dependencies]
 cli = [
     "typer>=0.15.3",
 ]
+game = [
+    "numpy>=1.24",
+]
+ai = [
+    "openai>=1.0.0",
+    "cerebras-cloud-sdk>=1.0",
+]
 app = [
+    "kintaiyi[ai,game]",
     "streamlit>=1.58",
     "streamlit-screen-stats>=0.0.82",
-    "streamlit-local-storage>=0.0.25",
-    "streamlit-browser-session-storage>=0.0.12",
-    "streamlit-aggrid>=0.3.3",
-    "streamlit-modal>=0.1.0",
-    "streamlit-timeline>=0.0.2",
-    "streamlit-date-picker>=0.0.3",
-    "Flask>=3.1.2",
-    "cerebras-cloud-sdk",
-]
-web = [
-    "Flask>=3.1.2",
+    "pandas>=2.0",
+    "pytz>=2025.2",
+    "starlette>=0.46.0,<1.4.0",
 ]
 dev = [
+    "kintaiyi[cli,game,ai]",
     "pytest>=8.0",
     "ruff>=0.4.0",
+    "httpx>=0.27",
 ]
 
 [project.scripts]
@@ -101,6 +100,11 @@ ignore = [
     "N816",   # mixed case variable in global scope
     "B008",   # function call in default argument (standard pattern for typer/FastAPI)
 ]
+
+# Legacy Streamlit UI code: tracked as technical debt (see PR 12 plan); keep CI green meanwhile.
+[tool.ruff.lint.per-file-ignores]
+"apps/*.py" = ["E402", "F841", "N813", "B905", "SIM108", "SIM105"]
+"app.py" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["kintaiyi"]

@@ -60,6 +60,10 @@ def _parse_date_time(
     minute: int | None,
 ) -> tuple[int, int, int, int, int]:
     """Resolve date/time from either --date/--time or individual components."""
+    if date_str is not None and any(v is not None for v in (year, month, day)):
+        raise typer.BadParameter("--date cannot be combined with --year/--month/--day.")
+    if time_str is not None and any(v is not None for v in (hour, minute)):
+        raise typer.BadParameter("--time cannot be combined with --hour/--minute.")
     if date_str is not None:
         try:
             d = datetime.strptime(date_str, "%Y-%m-%d")
@@ -77,13 +81,15 @@ def _parse_date_time(
         hour = t.hour
         minute = t.minute
 
-    now = datetime.now()
-    year = year if year is not None else now.year
-    month = month if month is not None else now.month
-    day = day if day is not None else now.day
-    hour = hour if hour is not None else now.hour
-    minute = minute if minute is not None else now.minute
-
+    missing = [
+        name
+        for name, value in (("year", year), ("month", month), ("day", day), ("hour", hour), ("minute", minute))
+        if value is None
+    ]
+    if missing:
+        raise typer.BadParameter(
+            "Missing date/time fields: " + ", ".join(missing) + ". Provide them or use --date/--time."
+        )
     return year, month, day, hour, minute
 
 
@@ -144,7 +150,7 @@ def calculate(
     time: str | None = typer.Option(None, "--time", help="Time in HH:MM format"),
     mode: Mode = typer.Option(Mode.year, "--mode", help="Calculation mode (year/month/day/hour/minute/life)"),
     output: OutputFormat = typer.Option(OutputFormat.text, "--output", "-o", help="Output format (text/json/markdown)"),
-    method: int = typer.Option(0, "--method", help="Taiyi method: 0=統宗, 1=金鏡, 2=淘金歌, 3=太乙局"),
+    method: int = typer.Option(0, "--method", min=0, max=3, help="Taiyi method: 0=統宗, 1=金鏡, 2=淘金歌, 3=太乙局"),
     sex: str | None = typer.Option(None, "--sex", "-s", help="Sex for life mode: male(男) or female(女)"),
     plate_ji: int = typer.Option(
         3,
@@ -162,20 +168,22 @@ def calculate(
 
     y, m, d, h, mi = _parse_date_time(date, time, year, month, day, hour, minute)
 
-    taiyi = Taiyi(y, m, d, h, mi)
-
-    if mode.value == "life":
-        sex_map = {"male": "男", "female": "女"}
-        sex_val = sex_map.get(sex, sex) if sex else None
-        if sex_val not in ("男", "女"):
-            raise typer.BadParameter("Life mode requires --sex (male/男 or female/女).")
-        life_plate_ji = _resolve_life_plate_ji(plate_ji, modified)
-        result = taiyi.taiyi_life(sex_val, plate_ji=life_plate_ji)
-    else:
-        if plate_ji != 3 or modified:
-            raise typer.BadParameter("--plate-ji and --modified only apply to --mode life.")
-        ji_style = _MODE_TO_JI_STYLE[mode.value]
-        result = taiyi.pan(ji_style, method)
+    try:
+        taiyi = Taiyi(y, m, d, h, mi)
+        if mode.value == "life":
+            sex_map = {"male": "男", "female": "女"}
+            sex_val = sex_map.get(sex, sex) if sex else None
+            if sex_val not in ("男", "女"):
+                raise typer.BadParameter("Life mode requires --sex (male/男 or female/女).")
+            life_plate_ji = _resolve_life_plate_ji(plate_ji, modified)
+            result = taiyi.taiyi_life(sex_val, plate_ji=life_plate_ji)
+        else:
+            if plate_ji != 3 or modified:
+                raise typer.BadParameter("--plate-ji and --modified only apply to --mode life.")
+            ji_style = _MODE_TO_JI_STYLE[mode.value]
+            result = taiyi.pan(ji_style, method)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
 
     formatter = _FORMATTERS[output.value]
     typer.echo(formatter(result))

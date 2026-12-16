@@ -73,7 +73,7 @@ wangjigua="小畜䷈,大壯䷡,大有䷍,夬䷪,姤䷫,大過䷛,鼎䷱,恆䷟,�
 ynum = list(range(-2397,4000))
 ynum.remove(0)
 wangji_yeargua = dict(zip( ynum,cycle(wangjigua)))
-gua = dict(zip(range(1,65),"乾䷀,坤䷁,屯䷂,蒙䷃,需䷄,訟䷅,師䷆,比䷇,小畜䷈,履䷉,泰䷊,否䷋,同人䷌,大有䷍,謙䷎,豫䷏,隨䷐,蠱䷑,臨䷒,觀䷓,噬嗑䷔,賁䷕,剝䷖,復䷗,无妄䷘,大畜䷙,頤䷚,大過䷛,坎䷜,離䷝,咸䷞,恆䷟,遯䷠,大壯䷡,晉䷢,明夷䷣,家人䷤,睽䷥,蹇䷦,解䷧,損䷨,益䷩,夬䷪,姤䷫,萃䷬,升䷭,困䷮,井䷯,革䷰,鼎䷱,震䷲,艮䷳,漸䷴,歸妹䷵,豐䷶,旅䷷,巽䷸,兌䷹,渙䷺,節䷻,中孚䷼,小過䷽,既濟䷾,未濟䷿".split(",")))
+from .gua_tables import _KING_WEN_64, gua  # noqa: F401  (re-exported for existing callers)
 gzzm ={"甲":{"朝":"小吉", "暮":"大吉"}, 
          tuple(list("戊庚")): {"朝":"大吉", "暮":"小吉"},
         "己":{"朝":"神后", "暮":"傳送"}, "乙":{"朝":"傳送", "暮":"神后"}, 
@@ -231,13 +231,6 @@ def genyao(a):
     return [b,c,d,e,f,g]
 
 #農曆
-def lunar_date_d(year, month, day):
-    lunar_m = ['占位', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月']
-    day = fromSolar(year, month, day)
-    return {"年":day.getLunarYear(),
-            "農曆月": lunar_m[int(day.getLunarMonth())],
-            "月":day.getLunarMonth(),
-            "日":day.getLunarDay()}
 #旬
 def liujiashun_dict():
     return dict(zip(list(map(lambda x: tuple(x), list(map(lambda x:new_list(jiazi(), x)[0:10] ,jiazi()[0::10])))), jiazi()[0::10]))
@@ -478,6 +471,7 @@ def gangzhi(year, month, day, hour, minute):
     else:
         mTG1 = mTG
     hTG1 = find_lunar_hour(dTG).get(hTG[1])
+    yTG = jieqi.precise_year_gz(cdate, year, month, day, hour, minute, yTG)
     zi = gangzhi1(year, month, day, 0, 0)[3]
     hourminute = str(hour)+":"+str(minute)
     gangzhi_minute = minutes_jiazi_d(zi).get(hourminute)
@@ -1454,9 +1448,7 @@ def qibing_fubing(ty, skyeyes, shiji, home_cal, away_cal, geju=None):
         result["伏兵"] = "掩迫之時，宜隱伏竊發（利申酉戌時）"
     else:
         result["伏兵"] = "待掩迫之時方利設伏"
-    d_h = _cal_digit(home_cal)
-    d_a = _cal_digit(away_cal)
-    if d_h in (11, 21, 31) or d_a in (11, 21, 31):
+    if home_cal in (11, 21, 31) or away_cal in (11, 21, 31):
         result["伏形"] = "羹得單一十一二十一三十一之時，宜伏于山林溝澗"
     return result
 
@@ -2341,8 +2333,9 @@ def shiji_zhanshi(ty, skyeyes, skyeyes_des, three_doors, five_gens, home_cal, aw
         if matter:
             items.append(f"天目所臨{wx_state}神：主{matter}")
     cal_harmony = (home_cal % 2 == away_cal % 2)
-    if three_doors == "三門具。" != (five_gens == "五將發。"):
-        items.append("算和而門不具，或門具而算不和，當以消息推之" if not cal_harmony else "算和門具將發，百事可為")
+    doors_ok = three_doors == "三門具。"
+    if doors_ok:
+        items.append("算和門具將發，百事可為" if cal_harmony else "算和而門不具，或門具而算不和，當以消息推之")
     # 卷十七「呂申加歲月日時，視太陽陰主之方不可抵向」（OCR line 19101）
     # 太陽＝天罡（太乙所在之辰），陰主＝天魁（太乙對宮之辰）
     # 呂申＝寅，加歲月日時之支，視所臨方向不可抵向
@@ -2924,7 +2917,7 @@ def junguo_jinxiang(home_cal, year_zhi=None):
         "三合年": sanhe_ok,
         "可舉": can_recommend,
         "斷語": (
-            "算具三才" if not san_cai_ok else
+            "算未具三才，不可舉" if not san_cai_ok else
             ("三才算具且亥卯未三合年，宜舉賢良" if sanhe_ok else
              "三才算具但非亥卯未三合年，李淳風云亦可舉" if sanhe_ok is None else
              "三才算具但非三合年，不可舉")
@@ -2942,9 +2935,9 @@ def chushi_luedi():
     甲士三十人，步卒七十二人。
     """
     return {
-        "天子": {"乘": 10000, "甲士": 30000, "步卒": 720000},
-        "諸侯": {"乘": 1000, "甲士": 3000, "步卒": 72000},
-        "大夫": {"乘": 100, "甲士": 300, "步卒": 7200},
+        "天子": {"乘": 10000, "甲士": 300000, "步卒": 720000},
+        "諸侯": {"乘": 1000, "甲士": 30000, "步卒": 72000},
+        "大夫": {"乘": 100, "甲士": 3000, "步卒": 7200},
         "要訣": "國雖安忘戰必危；兵者不祥之器，不得已而用之",
     }
 
@@ -3375,12 +3368,6 @@ _TONGYUN_EPOCH = -476          # 周敬王四十三年（古籍繫年）
 _TONGYUN_YINGCHA = 300         # 卦盈差
 _TONGYUN_CYCLE = 11520         # 大周法策
 _TONGYUN_CAL = 421             # 校正：敬王四十三年入運二震卦初九
-
-_KING_WEN_64 = (
-    "乾坤屯蒙需訟師比小畜履泰否同人大有謙豫隨蠱臨觀噬嗑賁剝復"
-    "无妄大畜頤大過坎離咸恆遯大壯晉明夷家人睽蹇解損益夬姤萃升"
-    "困井革鼎震艮漸歸妹豐旅巽兌渙節中孚小過既濟未濟"
-)
 _YANG_GUA_LINE = frozenset("79")
 _YAO_NAMES_YANG = ("初九", "九二", "九三", "九四", "九五", "上九")
 _YAO_NAMES_YIN = ("初六", "六二", "六三", "六四", "六五", "上六")
@@ -3570,11 +3557,6 @@ def liunian_zhigua(year, year_gan=None, year_zhi=None):
     if year_gan is None or year_zhi is None:
         gz = gangzhi(year, 6, 15, 12, 0)
         year_gan, year_zhi = gz[0][0], gz[0][1]
-    upper = _KING_WEN_64.index("乾") + 1
-    for i, name in enumerate(_KING_WEN_64, start=1):
-        if name == "乾":
-            upper = i
-            break
     idx = (year - 4) % 64
     if idx < 0:
         idx += 64
