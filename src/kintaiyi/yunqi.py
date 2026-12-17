@@ -189,8 +189,6 @@ def zonghe(taiyi_acumyear: int, ty: int) -> dict:
         **yq,
         "與太乙同宮": same,
         "要訣": (
-            f"十精同宮：{'、'.join(same) if same else '無'}；"
-            f"十精數{yq['十精數']['十精數']}，"
-            f"{yq['十精數']['斷語']}"
+            f"十精同宮：{'、'.join(same) if same else '無'}；十精數{yq['十精數']['十精數']}，{yq['十精數']['斷語']}"
         ),
     }

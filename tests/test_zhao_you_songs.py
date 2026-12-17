@@ -11,8 +11,22 @@ from kintaiyi.mingfa_songs import (
 def test_zhao_you_songs_full_coverage_per_star():
     coverage = zhao_you_song_coverage()
     for star in (
-        "五福", "君基", "臣基", "民基", "文昌", "小游", "主大", "客大",
-        "計神", "始擊", "四神", "天乙", "地乙", "飛符", "主參", "客參",
+        "五福",
+        "君基",
+        "臣基",
+        "民基",
+        "文昌",
+        "小游",
+        "主大",
+        "客大",
+        "計神",
+        "始擊",
+        "四神",
+        "天乙",
+        "地乙",
+        "飛符",
+        "主參",
+        "客參",
     ):
         assert coverage.get(star, 0) >= 1, star
     assert len(ZHAO_YOU_SONGS) >= 50
@@ -20,8 +34,10 @@ def test_zhao_you_songs_full_coverage_per_star():
 
 def test_match_zhao_you_songs_dedupes_identical_text():
     hits = match_zhao_you_songs(
-        ["五福", "君基"], ["五福"],
-        "丑", "辰",
+        ["五福", "君基"],
+        ["五福"],
+        "丑",
+        "辰",
     )
     texts = [h["歌訣"] for h in hits]
     assert len(texts) == len(set(texts))

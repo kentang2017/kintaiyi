@@ -68,15 +68,14 @@ def test_tongyun_yun_names_are_all_gua_names():
             assert gua_name in config._KING_WEN_64, gua_name
 
 
-@pytest.mark.xfail(strict=True, reason="_WX_REL literal repeats keys, so earlier values are silently overwritten (plan P1-4)")
+@pytest.mark.xfail(
+    strict=True, reason="_WX_REL literal repeats keys, so earlier values are silently overwritten (plan P1-4)"
+)
 def test_wx_rel_has_no_duplicate_keys():
     tree = ast.parse(CONFIG_PATH.read_text(encoding="utf-8"))
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "_WX_REL" for t in node.targets):
-            keys = [
-                tuple(elt.value for elt in k.elts)
-                for k in node.value.keys
-            ]
+            keys = [tuple(elt.value for elt in k.elts) for k in node.value.keys]
             assert len(keys) == len(set(keys))
             return
     pytest.fail("_WX_REL literal not found")

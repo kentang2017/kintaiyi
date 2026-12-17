@@ -1,45 +1,90 @@
-# -*- coding: utf-8 -*-
-import drawsvg as draw
 import math
+
+import drawsvg as draw
 
 from .config import NINE_GOD_CHART_LABEL
 
 # ======================  共用顏色設定  ======================
 BRANCH_COLORS = {
-    '子': 'blue',  '亥': 'blue',
-    '丑': 'brown', '未': 'brown', '辰': 'brown', '戌': 'brown',
-    '寅': 'green', '卯': 'green',
-    '巳': 'red',   '午': 'red',
-    '申': 'gold',  '酉': 'gold',
-    '乾': 'gold',  '坤': 'brown', '艮': 'brown', '巽': 'green',
+    "子": "blue",
+    "亥": "blue",
+    "丑": "brown",
+    "未": "brown",
+    "辰": "brown",
+    "戌": "brown",
+    "寅": "green",
+    "卯": "green",
+    "巳": "red",
+    "午": "red",
+    "申": "gold",
+    "酉": "gold",
+    "乾": "gold",
+    "坤": "brown",
+    "艮": "brown",
+    "巽": "green",
 }
 
 CONSTELLATION_COLORS = {
-    '角': 'green', '斗': 'green', '奎': 'green', '井': 'green',
-    '尾': 'red',   '室': 'red', '觜': 'red', '翼': 'red',
-    '亢': 'gold',  '牛': 'gold', '婁': 'gold', '鬼': 'gold',
-    '箕': 'blue',  '壁': 'blue', '參': 'blue', '軫': 'blue',
-    '氐': 'brown', '女': 'brown', '胃': 'brown', '柳': 'brown',
-    '房': 'orange','虛': 'orange','昴': 'orange','星': 'orange',
-    '心': 'silver','危': 'silver','畢': 'silver','張': 'silver',
+    "角": "green",
+    "斗": "green",
+    "奎": "green",
+    "井": "green",
+    "尾": "red",
+    "室": "red",
+    "觜": "red",
+    "翼": "red",
+    "亢": "gold",
+    "牛": "gold",
+    "婁": "gold",
+    "鬼": "gold",
+    "箕": "blue",
+    "壁": "blue",
+    "參": "blue",
+    "軫": "blue",
+    "氐": "brown",
+    "女": "brown",
+    "胃": "brown",
+    "柳": "brown",
+    "房": "orange",
+    "虛": "orange",
+    "昴": "orange",
+    "星": "orange",
+    "心": "silver",
+    "危": "silver",
+    "畢": "silver",
+    "張": "silver",
 }
 
 GATE_TO_BRANCH = {
-    '休': '子', '生': '丑', '傷': '寅', '杜': '卯',
-    '景': '巳', '死': '未', '驚': '申', '開': '酉',
+    "休": "子",
+    "生": "丑",
+    "傷": "寅",
+    "杜": "卯",
+    "景": "巳",
+    "死": "未",
+    "驚": "申",
+    "開": "酉",
 }
 
 TEXT_COLORS = {
-    'blue':  'white', 'brown': 'white', 'green': 'white',
-    'red':   'white', 'gold':  'black', 'orange':'black',
-    'silver':'black', 'black': 'white', 'gray':  'white',
+    "blue": "white",
+    "brown": "white",
+    "green": "white",
+    "red": "white",
+    "gold": "black",
+    "orange": "black",
+    "silver": "black",
+    "black": "white",
+    "gray": "white",
 }
 # =========================================================
 
+
 def _format_label(raw):
     if isinstance(raw, list):
-        return '\n'.join(str(x) for x in raw)
+        return "\n".join(str(x) for x in raw)
     return str(raw)
+
 
 def _get_branch_key(raw_label):
     """取出第一個屬於 BRANCH_COLORS 的字元（地支/八卦）"""
@@ -47,7 +92,8 @@ def _get_branch_key(raw_label):
     for c in s:
         if c in BRANCH_COLORS:
             return c
-    return ''
+    return ""
+
 
 _PRIORITY_TOKENS = ("太乙", "文昌", "始擊", "主大", "客大", "合神", "計神", "天乙", "地乙", "直符")
 _SIXTEEN = "巳午未坤申酉戌乾亥子丑艮寅卯辰巽"
@@ -56,8 +102,10 @@ _PLANET_RING = "午未申酉戌亥子丑寅卯辰巳"
 
 # 七曜完整名 → 單字（扇區僅 30°，兩字會重疊）
 _PLANET_SHORT = {
-    "日　": "日", "日": "日",
-    "月　": "月", "月": "月",
+    "日　": "日",
+    "日": "日",
+    "月　": "月",
+    "月": "月",
     "辰星": "辰",
     "太白": "白",
     "熒惑": "熒",
@@ -68,6 +116,7 @@ _PLANET_SHORT = {
     "計都": "計",
 }
 
+
 def _label_parts(raw_label):
     if isinstance(raw_label, list):
         return [str(x).strip() for x in raw_label if str(x).strip()]
@@ -75,6 +124,7 @@ def _label_parts(raw_label):
         return []
     s = str(raw_label).strip()
     return [s] if s else []
+
 
 def _short_planet_label(raw_label):
     """七曜環專用：完整星名轉單字，多星以換行堆疊；空格回傳空字串。"""
@@ -87,6 +137,7 @@ def _short_planet_label(raw_label):
         shorts.append(_PLANET_SHORT.get(key, key[:1]))
     return "\n".join(shorts)
 
+
 def _compact_label(parts, layer_role, branch=""):
     if layer_role == "center":
         for p in parts:
@@ -98,7 +149,7 @@ def _compact_label(parts, layer_role, branch=""):
             for ch in p:
                 if ch in GATE_TO_BRANCH:
                     return ch
-        return (parts[0][:1] if parts else "")
+        return parts[0][:1] if parts else ""
     if layer_role in ("palace_template", "branch"):
         return branch or (parts[0][:1] if parts else "")
     if layer_role == "life_palace":
@@ -112,6 +163,7 @@ def _compact_label(parts, layer_role, branch=""):
         if p and p not in (" ", "　"):
             return p[0]
     return branch[:1] if branch else ""
+
 
 def _door_row_parts(raw_label):
     """八門環列：[宮名, 門名(無門字), 旺衰九星, 貴神簡字, 貴神全名]。"""
@@ -128,6 +180,7 @@ def _door_row_parts(raw_label):
                 god_full = name
                 break
     return gong, door, wx_star, god_short, god_full
+
 
 def _sector_meta(raw_label, layer_role=""):
     parts = _label_parts(raw_label)
@@ -167,7 +220,9 @@ def _sector_meta(raw_label, layer_role=""):
     if layer_role == "door":
         row = _door_row_parts(raw_label)
         compact = _compact_label(
-            [row[1]] if row else parts, "door", branch,
+            [row[1]] if row else parts,
+            "door",
+            branch,
         )
     else:
         compact = _compact_label(parts, layer_role, branch)
@@ -181,6 +236,7 @@ def _sector_meta(raw_label, layer_role=""):
         "role": layer_role,
     }
 
+
 def _role_for(chart_kind, layer_idx):
     roles = {
         "year": ["center", "door", "palace_template", "palace_content", "star12"],
@@ -189,6 +245,7 @@ def _role_for(chart_kind, layer_idx):
         "life": ["center", "life_palace", "branch", "palace_content", "star12"],
     }.get(chart_kind, [])
     return roles[layer_idx] if layer_idx < len(roles) else ""
+
 
 def _pos_branch(sector_idx, sector_count, layer_role="", raw_label=None):
     if sector_count == 16 and sector_idx < 16:
@@ -203,11 +260,24 @@ def _pos_branch(sector_idx, sector_count, layer_role="", raw_label=None):
         return GATE_TO_BRANCH.get(key, "")
     return ""
 
-def _draw_sector(group, start, end, inner, outer, raw_label,
-                 is_16_palace=False, is_28_layer=False,
-                 is_second_layer=False, is_third_layer=False,
-                 layer_id="", sector_idx=0, layer_role="",
-                 sector_count=0, hide_label=False):
+
+def _draw_sector(
+    group,
+    start,
+    end,
+    inner,
+    outer,
+    raw_label,
+    is_16_palace=False,
+    is_28_layer=False,
+    is_second_layer=False,
+    is_third_layer=False,
+    layer_id="",
+    sector_idx=0,
+    layer_role="",
+    sector_count=0,
+    hide_label=False,
+):
     """共用繪製扇形 + 標籤（支援第 3 層）
 
     hide_label: 為 True 時不畫文字（例如已有精確七曜標記時，避免雙重重疊）
@@ -223,28 +293,25 @@ def _draw_sector(group, start, end, inner, outer, raw_label,
     eiy = inner * math.sin(math.radians(end))
 
     # ---- 顏色邏輯（優先順序：中心透明 > 第 2 層 > 第 3 層 > 16宮 > 28宿）----
-    fill = 'black'   # 預設
-    if layer_role == "center":              # 中心圓 → 透明（由 _add_ornament 背景圓負責填色）
-        fill = 'none'
-    elif is_second_layer:                   # 八門 → 五行
+    fill = "black"  # 預設
+    if layer_role == "center":  # 中心圓 → 透明（由 _add_ornament 背景圓負責填色）
+        fill = "none"
+    elif is_second_layer:  # 八門 → 五行
         row = _door_row_parts(raw_label)
         text = row[1] if row else _format_label(raw_label).replace("門", "")
         key = next((c for c in text if c in GATE_TO_BRANCH), None)
         if key:
-            fill = BRANCH_COLORS.get(GATE_TO_BRANCH[key], 'gray')
+            fill = BRANCH_COLORS.get(GATE_TO_BRANCH[key], "gray")
         else:
-            fill = 'gray'
-    elif is_third_layer:                    # 第 3 層 → 地支五行
+            fill = "gray"
+    elif is_third_layer or is_16_palace:  # 第 3 層 → 地支五行
         key = _get_branch_key(raw_label)
-        fill = BRANCH_COLORS.get(key, 'gray')
-    elif is_16_palace:                      # 16 宮 → 地支五行
-        key = _get_branch_key(raw_label)
-        fill = BRANCH_COLORS.get(key, 'gray')
-    elif is_28_layer:                       # 28 宿 → 宿名
+        fill = BRANCH_COLORS.get(key, "gray")
+    elif is_28_layer:  # 28 宿 → 宿名
         key = raw_label[0] if isinstance(raw_label, list) and raw_label else str(raw_label)
-        fill = CONSTELLATION_COLORS.get(key, 'gray')
+        fill = CONSTELLATION_COLORS.get(key, "gray")
 
-    text_fill = TEXT_COLORS.get(fill, 'white')
+    text_fill = TEXT_COLORS.get(fill, "white")
     meta = _sector_meta(raw_label, layer_role)
 
     # 七曜環只顯示單字，避免兩字星名在 30° 扇區重疊。
@@ -281,7 +348,7 @@ def _draw_sector(group, start, end, inner, outer, raw_label,
             sector_g.args["data-region"] = meta["region"]
         sector_g.args["data-tooltip-key"] = f"{layer_id}:{sector_idx}"
 
-    p = draw.Path(stroke='white', stroke_width=1.8, fill=fill)
+    p = draw.Path(stroke="white", stroke_width=1.8, fill=fill)
     p.M(six, siy)
     p.L(sox, soy)
     p.A(outer, outer, 0, 0, 1, eox, eoy)
@@ -296,16 +363,18 @@ def _draw_sector(group, start, end, inner, outer, raw_label,
     # 密集層（28宿等）自動縮小標籤；空字串不畫 Text，減少 SVG 節點
     if label_str:
         _label_size = 6.5 if (is_28_layer or sector_count >= 28) else (8.5 if sector_count <= 8 else 7.5)
-        t = draw.Text(label_str, _label_size, tx, ty, center=1, fill=text_fill,
-                      font_family='sans-serif', font_weight='bold')
+        t = draw.Text(
+            label_str, _label_size, tx, ty, center=1, fill=text_fill, font_family="sans-serif", font_weight="bold"
+        )
         sector_g.append(t)
     group.append(sector_g)
+
 
 # ======================  古典美學裝飾  ======================
 # 依「美學主義者」視角，為排盤增添古典章法之美：外緣雙線金環、八方珠飾、
 # 中央太乙印記，皆為純粹附加之裝飾層，不改動原有宮位座標與 viewBox，
 # 故不影響前端轉盤(rotation)與解析邏輯。
-_TRIGRAMS = ["☰", "☱", "☲", "☳", "☴", "☵", "☶", "☷"]   # 乾兒離震巴坎艰坤（河圖序）
+_TRIGRAMS = ["☰", "☱", "☲", "☳", "☴", "☵", "☶", "☷"]  # 乾兒離震巴坎艰坤（河圖序）
 
 # 後天八卦方位序：對應十六宮之子(坎)、艰、卯(震)、巴、午(離)、坤、酉(兒)、乾
 # 用於最外環「八卦天盤」活盤標記；其方位隨排局旋轉（trigram_rotate）。
@@ -326,6 +395,7 @@ _SANQI_FLAG_CLASS = "taiyi-sanqi-flag"
 # 注意：此序須與 gen_chart 等函式之十六宮扇區資料順序一致（起巳，順行），
 # 否則三旗會落在錯誤宮位（舊序起子，導致青旗/黑旗誤落乾、赤旗誤落坤）。
 
+
 def _flag_angle(chen, palace_order=None):
     """地支／八卦宮在宮環上之角度（度）。
 
@@ -335,9 +405,11 @@ def _flag_angle(chen, palace_order=None):
     idx = order.index(chen)
     return _ROTATION_ANGLE + (360.0 / len(order)) * (idx + 0.5)
 
+
 def _draw_flag(d, ang_deg, r_inner, r_outer, color, tang=0.0, flag_name=""):
     """繪一面旗：徑向旗桿 + 三角旗旆（tang 為切向偏移以避重疊）。"""
     import math as _m
+
     a = _m.radians(ang_deg)
     ca, sa = _m.cos(a), _m.sin(a)
     ta, tca = -sa, ca
@@ -360,16 +432,26 @@ def _draw_flag(d, ang_deg, r_inner, r_outer, color, tang=0.0, flag_name=""):
     mx, my = mr * ca + tang * ta, mr * sa + tang * tca
     tipx, tipy = mx + W * ta, my + W * tca
     banner = draw.Lines(
-        p1x, p1y, p2x, p2y, tipx, tipy,
-        close=True, fill=color, stroke=banner_stroke, stroke_width=banner_stroke_w,
+        p1x,
+        p1y,
+        p2x,
+        p2y,
+        tipx,
+        tipy,
+        close=True,
+        fill=color,
+        stroke=banner_stroke,
+        stroke_width=banner_stroke_w,
     )
     banner.args["class"] = f"{_SANQI_FLAG_CLASS} taiyi-sanqi-flag-banner{kind_class}"
     d.append(banner)
+
 
 def ornament_outer_radius(outer_r: float, view_half: float = 250.0) -> float:
     """外緣單線金環半徑（與 _add_ornament 一致，供 overlay 標記定位）。"""
     band = max(view_half - outer_r, 1.0)
     return outer_r + max(3.5, band * 0.45)
+
 
 def _add_ornament(d, outer_r, jewels=16, sanqi=None, trigram_rotate=0.0, palace_order=None):
     """古典美學裝飾層（純附加，不改動宮位座標與 viewBox）。
@@ -383,6 +465,7 @@ def _add_ornament(d, outer_r, jewels=16, sanqi=None, trigram_rotate=0.0, palace_
     """
     import math as _m
     from collections import defaultdict
+
     if palace_order is None:
         palace_order = _SIXTEEN if jewels != 12 else _TWELVE
     half = (d.view_box[2] / 2.0) if getattr(d, "view_box", None) else 250.0
@@ -398,9 +481,11 @@ def _add_ornament(d, outer_r, jewels=16, sanqi=None, trigram_rotate=0.0, palace_
     d.append(ring)
     # —— 3. 三旗行宮旗旆 ——
     if sanqi:
-        items = [("太歲青龍旗", sanqi.get("太歲青龍旗")),
-                 ("太陰黑旗", sanqi.get("太陰黑旗")),
-                 ("害氣赤旗", sanqi.get("害氣赤旗"))]
+        items = [
+            ("太歲青龍旗", sanqi.get("太歲青龍旗")),
+            ("太陰黑旗", sanqi.get("太陰黑旗")),
+            ("害氣赤旗", sanqi.get("害氣赤旗")),
+        ]
         angles = []
         for name, chen in items:
             ang = _flag_angle(chen, palace_order) if (chen and chen in palace_order) else None
@@ -421,17 +506,32 @@ def _add_ornament(d, outer_r, jewels=16, sanqi=None, trigram_rotate=0.0, palace_
             if ang is None:
                 continue
             _draw_flag(
-                d, ang, r_in, r_out, _SANQI_COLORS[name],
-                tang=tang_map.get(k, 0.0), flag_name=name,
+                d,
+                ang,
+                r_in,
+                r_out,
+                _SANQI_COLORS[name],
+                tang=tang_map.get(k, 0.0),
+                flag_name=name,
             )
     # —— 4. 八卦天盤活盤 ——
     if band >= 26:
         tr = r_outer + (half - r_outer) * 0.55
         for i in range(8):
             ang = _m.radians(_ROTATION_ANGLE + (360.0 / 16) * (2 * i + 0.5) + trigram_rotate)
-            d.append(draw.Text(_EIGHT_PALACE_TRIGRAMS[i], 12, tr * _m.cos(ang), tr * _m.sin(ang),
-                                center=1, fill="#e9cc88", font_family="serif",
-                                font_weight="bold"))
+            d.append(
+                draw.Text(
+                    _EIGHT_PALACE_TRIGRAMS[i],
+                    12,
+                    tr * _m.cos(ang),
+                    tr * _m.sin(ang),
+                    center=1,
+                    fill="#e9cc88",
+                    font_family="serif",
+                    font_weight="bold",
+                )
+            )
+
 
 # ====================  gen_chart  ====================
 def gen_chart(first_layer, second_layer, sixth_layer, sevenstars, sanqi=None, trigram_rotate=0.0):
@@ -444,36 +544,59 @@ def gen_chart(first_layer, second_layer, sixth_layer, sevenstars, sanqi=None, tr
     data = [
         [first_layer],
         second_layer,
-        [['巳','大神','楚'], ['午','大威','荊州'], ['未','天道','秦'], ['坤','大武','梁州'],
-         ['申','武德','晉'], ['酉','太簇','趙雍'], ['戌','陰主','魯'], ['乾','陰德','冀州'],
-         ['亥','大義','衛'], ['子','地主','齊兗'], ['丑','陽德','吳'], ['艮','和德','青州'],
-         ['寅','呂申','燕'], ['卯','高叢','徐州'], ['辰','太陽','鄭'], ['巽','大炅','揚州']],
+        [
+            ["巳", "大神", "楚"],
+            ["午", "大威", "荊州"],
+            ["未", "天道", "秦"],
+            ["坤", "大武", "梁州"],
+            ["申", "武德", "晉"],
+            ["酉", "太簇", "趙雍"],
+            ["戌", "陰主", "魯"],
+            ["乾", "陰德", "冀州"],
+            ["亥", "大義", "衛"],
+            ["子", "地主", "齊兗"],
+            ["丑", "陽德", "吳"],
+            ["艮", "和德", "青州"],
+            ["寅", "呂申", "燕"],
+            ["卯", "高叢", "徐州"],
+            ["辰", "太陽", "鄭"],
+            ["巽", "大炅", "揚州"],
+        ],
         sixth_layer,
-        sevenstars
+        sevenstars,
     ]
 
     for layer_idx, divs in enumerate(num_divisions):
         if layer_idx == 0:
-            continue   # 跳過中心層的 sector，避免 degenerate arc 產生白線
-        layer = draw.Group(id=f'layer{layer_idx+1}')
+            continue  # 跳過中心層的 sector，避免 degenerate arc 產生白線
+        layer = draw.Group(id=f"layer{layer_idx + 1}")
         for div in range(divs):
             start = (360 / divs) * div + rotation_angle
-            end   = (360 / divs) * (div + 1) + rotation_angle
+            end = (360 / divs) * (div + 1) + rotation_angle
             raw = data[layer_idx][div]
             inner = inner_radius + layer_idx * layer_gap
             outer = inner_radius + (layer_idx + 1) * layer_gap
 
             lid = f"layer{layer_idx + 1}"
-            _draw_sector(layer, start, end, inner, outer, raw,
-                         is_16_palace=(layer_idx == 2),
-                         is_second_layer=(layer_idx == 1),
-                         layer_id=lid, sector_idx=div,
-                         layer_role=_role_for("year", layer_idx),
-                         sector_count=divs)
+            _draw_sector(
+                layer,
+                start,
+                end,
+                inner,
+                outer,
+                raw,
+                is_16_palace=(layer_idx == 2),
+                is_second_layer=(layer_idx == 1),
+                layer_id=lid,
+                sector_idx=div,
+                layer_role=_role_for("year", layer_idx),
+                sector_count=divs,
+            )
         d.append(layer)
 
     _add_ornament(d, 16 + 5 * 55, jewels=16, sanqi=sanqi, trigram_rotate=trigram_rotate, palace_order=_SIXTEEN)
     return d.as_svg()
+
 
 # ====================  gen_chart_life  ====================
 def gen_chart_life(
@@ -490,10 +613,10 @@ def gen_chart_life(
     d = draw.Drawing(560, 560, origin="center")
     inner_radius = 15
     layer_gap = 42
-    num_divisions = [1, 12, 12, 12, 12]          # 第 3 層 = index 2
+    num_divisions = [1, 12, 12, 12, 12]  # 第 3 層 = index 2
     rotation_angle = 248
     branch_tags = branch_tags or {}
-    branches = ['巳', '午', '未', '申', '酉', '戌', '亥', '子', '丑', '寅', '卯', '辰']
+    branches = ["巳", "午", "未", "申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰"]
 
     data = [
         [second_layer],
@@ -505,13 +628,13 @@ def gen_chart_life(
 
     for layer_idx, divs in enumerate(num_divisions):
         if layer_idx == 0:
-            continue   # 跳過中心層的 sector，避免 degenerate arc 產生白線
-        layer = draw.Group(id=f'layer{layer_idx + 1}')
+            continue  # 跳過中心層的 sector，避免 degenerate arc 產生白線
+        layer = draw.Group(id=f"layer{layer_idx + 1}")
         if layer_idx == 0:
-            continue   # 跳過中心層的 sector，避免 degenerate arc 產生白線
+            continue  # 跳過中心層的 sector，避免 degenerate arc 產生白線
         for div in range(divs):
             start = (360 / divs) * div + rotation_angle
-            end   = (360 / divs) * (div + 1) + rotation_angle
+            end = (360 / divs) * (div + 1) + rotation_angle
             raw = data[layer_idx][div]
             inner = inner_radius + layer_idx * layer_gap
             outer = inner_radius + (layer_idx + 1) * layer_gap
@@ -546,17 +669,26 @@ def gen_chart_life(
                 if tag:
                     raw = f"{br}\n{tag}"
 
-            _draw_sector(layer, start, end, inner, outer, raw,
-                         is_16_palace=(layer_idx == 2),
-                         is_second_layer=(layer_idx == 1),
-                         is_third_layer=(layer_idx == 2),
-                         layer_id=lid, sector_idx=div,
-                         layer_role=_role_for("life", layer_idx),
-                         sector_count=divs)
+            _draw_sector(
+                layer,
+                start,
+                end,
+                inner,
+                outer,
+                raw,
+                is_16_palace=(layer_idx == 2),
+                is_second_layer=(layer_idx == 1),
+                is_third_layer=(layer_idx == 2),
+                layer_id=lid,
+                sector_idx=div,
+                layer_role=_role_for("life", layer_idx),
+                sector_count=divs,
+            )
         d.append(layer)
 
     _add_ornament(d, 15 + 5 * 42, jewels=12, sanqi=sanqi, trigram_rotate=trigram_rotate, palace_order=_TWELVE)
     return d.as_svg()
+
 
 # 天文二十八宿順序（黃道經度 → 入宿查表用，與太乙盤面排列無關）
 _XIU_SEQ = list("角亢氐房心尾箕斗牛女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫")
@@ -608,6 +740,7 @@ _XIU_OFFSET_ANCHOR_YEAR = 1086.0
 _XIU_OFFSET_ANCHOR_VALUE = 115.0
 _XIU_PRECESSION_PER_CENTURY = 1.40  # 度/百年（近似）
 
+
 def get_xiu_offset(year):
     """依年份回傳入宿 OFFSET（度）。
 
@@ -623,14 +756,13 @@ def get_xiu_offset(year):
             return float(off)
 
     # 歲差外推：越古 OFFSET 越大（角宿零點相對現代黃經的系統差）
-    off = (
-        _XIU_OFFSET_ANCHOR_VALUE
-        + _XIU_PRECESSION_PER_CENTURY * (_XIU_OFFSET_ANCHOR_YEAR - y) / 100.0
-    )
+    off = _XIU_OFFSET_ANCHOR_VALUE + _XIU_PRECESSION_PER_CENTURY * (_XIU_OFFSET_ANCHOR_YEAR - y) / 100.0
     return max(90.0, min(140.0, float(off)))
+
 
 # 相容舊碼：無年份時的預設值（元祐）
 XIU_OFFSET = get_xiu_offset(1086)
+
 
 def _lon_to_xiu(lon, offset, width_by_name):
     """黃道經度 → (宿名, 宿內比例 0~1)。width_by_name: {宿名: 度數}"""
@@ -646,16 +778,40 @@ def _lon_to_xiu(lon, offset, width_by_name):
     last = _XIU_SEQ[-1]
     return last, 1.0
 
+
 # 二十八宿 → 十二次（與 kintaiyi 一致，對齊七政四餘）
 _XIU_TO_BRANCH_CHART = {
-    "角": "辰", "亢": "辰", "氐": "卯", "房": "卯", "心": "卯",
-    "尾": "寅", "箕": "寅", "斗": "丑", "牛": "丑",
-    "女": "子", "虛": "子", "危": "子", "室": "亥", "壁": "亥",
-    "奎": "戌", "婁": "戌", "胃": "酉", "昴": "酉", "畢": "酉",
-    "觜": "申", "參": "申", "井": "未", "鬼": "未",
-    "柳": "午", "星": "午", "張": "午", "翼": "巳", "軫": "巳",
+    "角": "辰",
+    "亢": "辰",
+    "氐": "卯",
+    "房": "卯",
+    "心": "卯",
+    "尾": "寅",
+    "箕": "寅",
+    "斗": "丑",
+    "牛": "丑",
+    "女": "子",
+    "虛": "子",
+    "危": "子",
+    "室": "亥",
+    "壁": "亥",
+    "奎": "戌",
+    "婁": "戌",
+    "胃": "酉",
+    "昴": "酉",
+    "畢": "酉",
+    "觜": "申",
+    "參": "申",
+    "井": "未",
+    "鬼": "未",
+    "柳": "午",
+    "星": "午",
+    "張": "午",
+    "翼": "巳",
+    "軫": "巳",
 }
 _XIU_SEQ_CHART = list("角亢氐房心尾箕斗牛女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫")
+
 
 def _draw_planet_markers(d, planet_angles, inner, outer, rotation_angle=248, **_kwargs):
     """在七曜環上繪製行星單字標記，同宿／同角時自動散開避免重疊。
@@ -700,8 +856,7 @@ def _draw_planet_markers(d, planet_angles, inner, outer, rotation_angle=248, **_
             idx = xiu_order.index(xiu)
             # 落在該宿扇區內（用 frac，避免整宿中點全擠在一起）
             base_angle = (
-                rotation_angle + rotate_28 + chart_cum[idx]
-                + float(xiu_degrees[idx]) * max(0.15, min(0.85, frac))
+                rotation_angle + rotate_28 + chart_cum[idx] + float(xiu_degrees[idx]) * max(0.15, min(0.85, frac))
             ) % 360.0
         else:
             ring_idx = BRANCH_ORDER_12.index(branch) if branch in BRANCH_ORDER_12 else 0
@@ -718,7 +873,7 @@ def _draw_planet_markers(d, planet_angles, inner, outer, rotation_angle=248, **_
     # 3) 同組散開後繪製
     for _key, group in groups.items():
         n = len(group)
-        ang_step = 0.0 if n <= 1 else min(5.5, 16.0 / n)   # 角度散開
+        ang_step = 0.0 if n <= 1 else min(5.5, 16.0 / n)  # 角度散開
         r_step = 0.0 if n <= 1 else min(6.5, ring_half * 0.9)  # 徑向散開
 
         for i, (label, base_angle, xiu, branch) in enumerate(group):
@@ -731,17 +886,36 @@ def _draw_planet_markers(d, planet_angles, inner, outer, rotation_angle=248, **_
             tx = r * math.cos(rad)
             ty = r * math.sin(rad)
             t = draw.Text(
-                label, fsize, tx, ty, center=1, fill="#e8c44d",
-                font_family="sans-serif", font_weight="bold",
+                label,
+                fsize,
+                tx,
+                ty,
+                center=1,
+                fill="#e8c44d",
+                font_family="sans-serif",
+                font_weight="bold",
             )
             t.args["class"] = "taiyi-planet-marker"
             t.args["data-branch"] = branch
             t.args["data-xiu"] = xiu
             d.append(t)
 
+
 # ====================  gen_chart_day  ====================
-def gen_chart_day(first_layer, second_layer, golden, sixth_layer, twentyeight, seven_stars,
-                  degrees=None, rotate_28=0, sanqi=None, trigram_rotate=0.0, planet_angles=None, offset=None):
+def gen_chart_day(
+    first_layer,
+    second_layer,
+    golden,
+    sixth_layer,
+    twentyeight,
+    seven_stars,
+    degrees=None,
+    rotate_28=0,
+    sanqi=None,
+    trigram_rotate=0.0,
+    planet_angles=None,
+    offset=None,
+):
     """
     rotate_28: 28宿旋轉角度（度）
                正數 → 逆時針（擰後）
@@ -750,21 +924,35 @@ def gen_chart_day(first_layer, second_layer, golden, sixth_layer, twentyeight, s
     d = draw.Drawing(660, 660, origin="center")
     inner_radius = 5
     layer_gap = 38
-    num_divisions = [1, 8, 8, 16, 16, 28, 12]      # 第 3 層 = index 2
+    num_divisions = [1, 8, 8, 16, 16, 28, 12]  # 第 3 層 = index 2
     rotation_angle = 248
     degrees = degrees or [360 / 28] * 28
 
     data = [
         [first_layer],
         second_layer,
-        golden,                               # 第 3 層（可放地支或文字）
-        [['巳','大神','楚'], ['午','大威','荊州'], ['未','天道','秦'], ['坤','大武','梁州'],
-         ['申','武德','晉'], ['酉','太簇','趙雍'], ['戌','陰主','魯'], ['乾','陰德','冀州'],
-         ['亥','大義','衛'], ['子','地主','齊兗'], ['丑','陽德','吳'], ['艮','和德','青州'],
-         ['寅','呂申','燕'], ['卯','高叢','徐州'], ['辰','太陽','鄭'], ['巽','大炅','揚州']],
+        golden,  # 第 3 層（可放地支或文字）
+        [
+            ["巳", "大神", "楚"],
+            ["午", "大威", "荊州"],
+            ["未", "天道", "秦"],
+            ["坤", "大武", "梁州"],
+            ["申", "武德", "晉"],
+            ["酉", "太簇", "趙雍"],
+            ["戌", "陰主", "魯"],
+            ["乾", "陰德", "冀州"],
+            ["亥", "大義", "衛"],
+            ["子", "地主", "齊兗"],
+            ["丑", "陽德", "吳"],
+            ["艮", "和德", "青州"],
+            ["寅", "呂申", "燕"],
+            ["卯", "高叢", "徐州"],
+            ["辰", "太陽", "鄭"],
+            ["巽", "大炅", "揚州"],
+        ],
         sixth_layer,
         twentyeight,
-        seven_stars
+        seven_stars,
     ]
 
     cumulative = [0]
@@ -773,15 +961,15 @@ def gen_chart_day(first_layer, second_layer, golden, sixth_layer, twentyeight, s
 
     for layer_idx, divs in enumerate(num_divisions):
         if layer_idx == 0:
-            continue   # 跳過中心層的 sector，避免 degenerate arc 產生白線
-        layer = draw.Group(id=f'layer{layer_idx+1}')
+            continue  # 跳過中心層的 sector，避免 degenerate arc 產生白線
+        layer = draw.Group(id=f"layer{layer_idx + 1}")
         for div in range(divs):
-            if layer_idx == 5:   # 28 宿
+            if layer_idx == 5:  # 28 宿
                 start = cumulative[div] + rotation_angle + rotate_28
-                end   = cumulative[div + 1] + rotation_angle + rotate_28
+                end = cumulative[div + 1] + rotation_angle + rotate_28
             else:
                 start = (360 / divs) * div + rotation_angle
-                end   = (360 / divs) * (div + 1) + rotation_angle
+                end = (360 / divs) * (div + 1) + rotation_angle
             raw = data[layer_idx][div]
             inner = inner_radius + layer_idx * layer_gap
             outer = inner_radius + (layer_idx + 1) * layer_gap
@@ -790,30 +978,56 @@ def gen_chart_day(first_layer, second_layer, golden, sixth_layer, twentyeight, s
             role = _role_for("day", layer_idx)
             # 已有精確黃道標記時，七曜扇區不再畫字，避免與 marker 雙重重疊
             _hide = bool(planet_angles) and role == "star12"
-            _draw_sector(layer, start, end, inner, outer, raw,
-                         is_16_palace=(layer_idx == 3),
-                         is_second_layer=(layer_idx == 1),
-                         is_third_layer=(layer_idx == 2),
-                         is_28_layer=(layer_idx == 5),
-                         layer_id=lid, sector_idx=div,
-                         layer_role=role,
-                         sector_count=divs,
-                         hide_label=_hide)
+            _draw_sector(
+                layer,
+                start,
+                end,
+                inner,
+                outer,
+                raw,
+                is_16_palace=(layer_idx == 3),
+                is_second_layer=(layer_idx == 1),
+                is_third_layer=(layer_idx == 2),
+                is_28_layer=(layer_idx == 5),
+                layer_id=lid,
+                sector_idx=div,
+                layer_role=role,
+                sector_count=divs,
+                hide_label=_hide,
+            )
         d.append(layer)
 
     _add_ornament(d, 5 + 7 * 38, jewels=16, sanqi=sanqi, trigram_rotate=trigram_rotate, palace_order=_SIXTEEN)
     if planet_angles:
         # 與廿八宿環共用座標系，使七曜標記落在對應宿扇區上
         _draw_planet_markers(
-            d, planet_angles, 5 + 6 * 38, 5 + 7 * 38,
-            xiu_order=twentyeight, xiu_degrees=degrees,
-            rotate_28=rotate_28, offset=(XIU_OFFSET if offset is None else float(offset)),
+            d,
+            planet_angles,
+            5 + 6 * 38,
+            5 + 7 * 38,
+            xiu_order=twentyeight,
+            xiu_degrees=degrees,
+            rotate_28=rotate_28,
+            offset=(XIU_OFFSET if offset is None else float(offset)),
         )
     return d.as_svg()
 
+
 # ====================  gen_chart_hour（支援 rotate_28） ====================
-def gen_chart_hour(first_layer, second_layer, skygeneral, sixth_layer,
-                   twentyeight, seven_stars, degrees, rotate_28=0, sanqi=None, trigram_rotate=0.0, planet_angles=None, offset=None):
+def gen_chart_hour(
+    first_layer,
+    second_layer,
+    skygeneral,
+    sixth_layer,
+    twentyeight,
+    seven_stars,
+    degrees,
+    rotate_28=0,
+    sanqi=None,
+    trigram_rotate=0.0,
+    planet_angles=None,
+    offset=None,
+):
     """
     rotate_28: 28宿旋轉角度（度）
                正數 → 逆時針（擰後）
@@ -822,20 +1036,34 @@ def gen_chart_hour(first_layer, second_layer, skygeneral, sixth_layer,
     d = draw.Drawing(720, 720, origin="center")
     inner_radius = 5
     layer_gap = 38
-    num_divisions = [1, 8, 16, 16, 16, 28, 12]   # 第 3 層 = index 2
+    num_divisions = [1, 8, 16, 16, 16, 28, 12]  # 第 3 層 = index 2
     rotation_angle = 248
 
     data = [
         [first_layer],
         second_layer,
-        skygeneral,                           # 第 3 層（可放地支）
-        [['巳','大神','楚'], ['午','大威','荊州'], ['未','天道','秦'], ['坤','大武','梁州'],
-         ['申','武德','晉'], ['酉','太簇','趙雍'], ['戌','陰主','魯'], ['乾','陰德','冀州'],
-         ['亥','大義','衛'], ['子','地主','齊兗'], ['丑','陽德','吳'], ['艮','和德','青州'],
-         ['寅','呂申','燕'], ['卯','高叢','徐州'], ['辰','太陽','鄭'], ['巽','大炅','揚州']],
+        skygeneral,  # 第 3 層（可放地支）
+        [
+            ["巳", "大神", "楚"],
+            ["午", "大威", "荊州"],
+            ["未", "天道", "秦"],
+            ["坤", "大武", "梁州"],
+            ["申", "武德", "晉"],
+            ["酉", "太簇", "趙雍"],
+            ["戌", "陰主", "魯"],
+            ["乾", "陰德", "冀州"],
+            ["亥", "大義", "衛"],
+            ["子", "地主", "齊兗"],
+            ["丑", "陽德", "吳"],
+            ["艮", "和德", "青州"],
+            ["寅", "呂申", "燕"],
+            ["卯", "高叢", "徐州"],
+            ["辰", "太陽", "鄭"],
+            ["巽", "大炅", "揚州"],
+        ],
         sixth_layer,
         twentyeight,
-        seven_stars
+        seven_stars,
     ]
 
     cumulative = [0]
@@ -844,15 +1072,15 @@ def gen_chart_hour(first_layer, second_layer, skygeneral, sixth_layer,
 
     for layer_idx, divs in enumerate(num_divisions):
         if layer_idx == 0:
-            continue   # 跳過中心層的 sector，避免 degenerate arc 產生白線
-        layer = draw.Group(id=f'layer{layer_idx+1}')
+            continue  # 跳過中心層的 sector，避免 degenerate arc 產生白線
+        layer = draw.Group(id=f"layer{layer_idx + 1}")
         for div in range(divs):
-            if layer_idx == 5:   # 28 宿
+            if layer_idx == 5:  # 28 宿
                 start = cumulative[div] + rotation_angle + rotate_28
-                end   = cumulative[div + 1] + rotation_angle + rotate_28
+                end = cumulative[div + 1] + rotation_angle + rotate_28
             else:
                 start = (360 / divs) * div + rotation_angle
-                end   = (360 / divs) * (div + 1) + rotation_angle
+                end = (360 / divs) * (div + 1) + rotation_angle
 
             raw = data[layer_idx][div]
             inner = inner_radius + layer_idx * layer_gap
@@ -861,43 +1089,99 @@ def gen_chart_hour(first_layer, second_layer, skygeneral, sixth_layer,
             lid = f"layer{layer_idx + 1}"
             role = _role_for("hour", layer_idx)
             _hide = bool(planet_angles) and role == "star12"
-            _draw_sector(layer, start, end, inner, outer, raw,
-                         is_16_palace=(layer_idx == 3),
-                         is_second_layer=(layer_idx == 1),
-                         is_third_layer=(layer_idx == 2),
-                         is_28_layer=(layer_idx == 5),
-                         layer_id=lid, sector_idx=div,
-                         layer_role=role,
-                         sector_count=divs,
-                         hide_label=_hide)
+            _draw_sector(
+                layer,
+                start,
+                end,
+                inner,
+                outer,
+                raw,
+                is_16_palace=(layer_idx == 3),
+                is_second_layer=(layer_idx == 1),
+                is_third_layer=(layer_idx == 2),
+                is_28_layer=(layer_idx == 5),
+                layer_id=lid,
+                sector_idx=div,
+                layer_role=role,
+                sector_count=divs,
+                hide_label=_hide,
+            )
         d.append(layer)
 
     _add_ornament(d, 5 + 7 * 38, jewels=16, sanqi=sanqi, trigram_rotate=trigram_rotate, palace_order=_SIXTEEN)
     if planet_angles:
         _draw_planet_markers(
-            d, planet_angles, 5 + 6 * 38, 5 + 7 * 38,
-            xiu_order=twentyeight, xiu_degrees=degrees,
-            rotate_28=rotate_28, offset=(XIU_OFFSET if offset is None else float(offset)),
+            d,
+            planet_angles,
+            5 + 6 * 38,
+            5 + 7 * 38,
+            xiu_order=twentyeight,
+            xiu_degrees=degrees,
+            rotate_28=rotate_28,
+            offset=(XIU_OFFSET if offset is None else float(offset)),
         )
     return d.as_svg()
+
 
 # ====================  完整測試範例 ====================
 if __name__ == "__main__":
     constellations = [
-        '角','亢','氐','房','心','尾','箕','斗','牛','女','虛','危',
-        '室','壁','奎','婁','胃','昴','畢','觜','參','井','鬼','柳',
-        '星','張','翼','軫'
+        "角",
+        "亢",
+        "氐",
+        "房",
+        "心",
+        "尾",
+        "箕",
+        "斗",
+        "牛",
+        "女",
+        "虛",
+        "危",
+        "室",
+        "壁",
+        "奎",
+        "婁",
+        "胃",
+        "昴",
+        "畢",
+        "觜",
+        "參",
+        "井",
+        "鬼",
+        "柳",
+        "星",
+        "張",
+        "翼",
+        "軫",
     ]
 
     # ---------- 測試 gen_chart_hour（第 3 層放地支） ----------
     svg_hour = gen_chart_hour(
         first_layer="太乙",
-        second_layer=['休門','生門','傷門','杜門','景門','死門','驚門','開門'],
-        skygeneral=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑','寅','卯'],  # 16 個地支（可自行調整）
-        sixth_layer=[['巳','大神','楚']]*16,
+        second_layer=["休門", "生門", "傷門", "杜門", "景門", "死門", "驚門", "開門"],
+        skygeneral=[
+            "子",
+            "丑",
+            "寅",
+            "卯",
+            "辰",
+            "巳",
+            "午",
+            "未",
+            "申",
+            "酉",
+            "戌",
+            "亥",
+            "子",
+            "丑",
+            "寅",
+            "卯",
+        ],  # 16 個地支（可自行調整）
+        sixth_layer=[["巳", "大神", "楚"]] * 16,
         twentyeight=constellations,
-        degrees=[360/28]*28,
-        rotate_28=-6
+        degrees=[360 / 28] * 28,
+        rotate_28=-6,
     )
     with open("test_hour_third_layer.svg", "w", encoding="utf-8") as f:
         f.write(svg_hour)
@@ -906,10 +1190,9 @@ if __name__ == "__main__":
     # ---------- 測試 gen_chart_life ----------
     svg_life = gen_chart_life(
         second_layer="中宮",
-        twelve=['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'],
-        sixth_layer=['休門','生門','傷門','杜門','景門','死門','驚門','開門'] + ['其他']*4
+        twelve=["寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥", "子", "丑"],
+        sixth_layer=["休門", "生門", "傷門", "杜門", "景門", "死門", "驚門", "開門"] + ["其他"] * 4,
     )
     with open("test_life_third_layer.svg", "w", encoding="utf-8") as f:
         f.write(svg_life)
     print("已產生 test_life_third_layer.svg（第 3 層為地支，已上色）")
-

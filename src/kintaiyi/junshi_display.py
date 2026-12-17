@@ -140,7 +140,7 @@ def _wuzhen_bar_svg(
             parts.append(
                 f'<text x="{x + i * cell_w + cell_w - 14:.1f}" y="{y + 30:.1f}" '
                 f'text-anchor="middle" font-size="9" fill="#fff" font-weight="700">'
-                f'{escape(home_label)}</text>'
+                f"{escape(home_label)}</text>"
             )
         if active_away:
             parts.append(
@@ -150,7 +150,7 @@ def _wuzhen_bar_svg(
             parts.append(
                 f'<text x="{x + i * cell_w + 14:.1f}" y="{y + 30:.1f}" '
                 f'text-anchor="middle" font-size="9" fill="#fff" font-weight="700">'
-                f'{escape(away_label)}</text>'
+                f"{escape(away_label)}</text>"
             )
     return "".join(parts)
 
@@ -178,7 +178,7 @@ def _bazhen_grid_svg(
                 parts.append(
                     f'<text x="{cx + cell / 2:.1f}" y="{cy + cell / 2 + 5:.1f}" '
                     f'text-anchor="middle" font-size="15" font-weight="700" fill="#e67700">'
-                    f'{escape(center_label)}</text>'
+                    f"{escape(center_label)}</text>"
                 )
             else:
                 parts.append(
@@ -189,7 +189,7 @@ def _bazhen_grid_svg(
                 parts.append(
                     f'<text x="{cx + cell / 2:.1f}" y="{cy + cell / 2 + 5:.1f}" '
                     f'text-anchor="middle" font-size="16" font-weight="600" fill="#343a40">'
-                    f'{escape(name)}</text>'
+                    f"{escape(name)}</text>"
                 )
     return "".join(parts)
 
@@ -208,20 +208,13 @@ def _compass_svg(
     home_dir = chubing.get("主", "—")
     away_dir = chubing.get("客", "—")
     parts = [
-        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="#f8f9fa" '
-        f'stroke="#ced4da" stroke-width="1.5"/>',
-        f'<line x1="{cx - r:.1f}" y1="{cy:.1f}" x2="{cx + r:.1f}" y2="{cy:.1f}" '
-        f'stroke="#dee2e6" stroke-width="1"/>',
-        f'<line x1="{cx:.1f}" y1="{cy - r:.1f}" x2="{cx:.1f}" y2="{cy + r:.1f}" '
-        f'stroke="#dee2e6" stroke-width="1"/>',
-        f'<text x="{cx:.1f}" y="{cy - r - 6:.1f}" text-anchor="middle" '
-        f'font-size="10" fill="#868e96">北</text>',
-        f'<text x="{cx:.1f}" y="{cy + r + 14:.1f}" text-anchor="middle" '
-        f'font-size="10" fill="#868e96">南</text>',
-        f'<text x="{cx - r - 10:.1f}" y="{cy + 4:.1f}" text-anchor="end" '
-        f'font-size="10" fill="#868e96">西</text>',
-        f'<text x="{cx + r + 10:.1f}" y="{cy + 4:.1f}" text-anchor="start" '
-        f'font-size="10" fill="#868e96">東</text>',
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="#f8f9fa" stroke="#ced4da" stroke-width="1.5"/>',
+        f'<line x1="{cx - r:.1f}" y1="{cy:.1f}" x2="{cx + r:.1f}" y2="{cy:.1f}" stroke="#dee2e6" stroke-width="1"/>',
+        f'<line x1="{cx:.1f}" y1="{cy - r:.1f}" x2="{cx:.1f}" y2="{cy + r:.1f}" stroke="#dee2e6" stroke-width="1"/>',
+        f'<text x="{cx:.1f}" y="{cy - r - 6:.1f}" text-anchor="middle" font-size="10" fill="#868e96">北</text>',
+        f'<text x="{cx:.1f}" y="{cy + r + 14:.1f}" text-anchor="middle" font-size="10" fill="#868e96">南</text>',
+        f'<text x="{cx - r - 10:.1f}" y="{cy + 4:.1f}" text-anchor="end" font-size="10" fill="#868e96">西</text>',
+        f'<text x="{cx + r + 10:.1f}" y="{cy + 4:.1f}" text-anchor="start" font-size="10" fill="#868e96">東</text>',
     ]
     for label, direction, color in (
         (home_label, home_dir, "#1971c2"),
@@ -241,7 +234,7 @@ def _compass_svg(
         parts.append(
             f'<text x="{x2 + dx * 12:.1f}" y="{y2 + dy * 12 + 4:.1f}" '
             f'text-anchor="middle" font-size="10" fill="{color}" font-weight="600">'
-            f'{escape(label)}·{escape(direction)}</text>'
+            f"{escape(label)}·{escape(direction)}</text>"
         )
     return "".join(parts)
 
@@ -265,30 +258,30 @@ def wuzhen_bazhen_svg(
     grid_size = min(int(h * 0.78), int(w * 0.34))
     grid_x = w - grid_size - 16
     markers = (
-        '<defs>'
+        "<defs>"
         '<marker id="arrow-1971c2" viewBox="0 0 10 10" refX="8" refY="5" '
         'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
         '<path d="M 0 0 L 10 5 L 0 10 z" fill="#1971c2"/></marker>'
         '<marker id="arrow-e03131" viewBox="0 0 10 10" refX="8" refY="5" '
         'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
         '<path d="M 0 0 L 10 5 L 0 10 z" fill="#e03131"/></marker>'
-        '</defs>'
+        "</defs>"
     )
     body = (
         f'<text x="16" y="22" font-size="13" font-weight="700" fill="#343a40">'
-        f'{escape(title_five)}</text>'
-        f'{_wuzhen_bar_svg(wuzhen, x=12, y=28, w=bar_w - 24, h=118, home_label=home_label, away_label=away_label)}'
+        f"{escape(title_five)}</text>"
+        f"{_wuzhen_bar_svg(wuzhen, x=12, y=28, w=bar_w - 24, h=118, home_label=home_label, away_label=away_label)}"
         f'<text x="16" y="168" font-size="12" font-weight="600" fill="#495057">'
-        f'{escape(title_chubing)}</text>'
-        f'{_compass_svg(wuzhen, cx=bar_w / 2, cy=228, r=52, home_label=home_label, away_label=away_label)}'
+        f"{escape(title_chubing)}</text>"
+        f"{_compass_svg(wuzhen, cx=bar_w / 2, cy=228, r=52, home_label=home_label, away_label=away_label)}"
         f'<text x="{grid_x:.1f}" y="22" font-size="13" font-weight="700" fill="#343a40">'
-        f'{escape(title_eight)}</text>'
-        f'{_bazhen_grid_svg(x=grid_x, y=28, size=grid_size - 20, center_label=center_label)}'
+        f"{escape(title_eight)}</text>"
+        f"{_bazhen_grid_svg(x=grid_x, y=28, size=grid_size - 20, center_label=center_label)}"
         f'<text x="{grid_x:.1f}" y="{h - 8:.1f}" font-size="10" fill="#868e96" text-anchor="start">'
-        f'{escape((wuzhen or {}).get("八陣要訣", ""))}</text>'
+        f"{escape((wuzhen or {}).get('八陣要訣', ''))}</text>"
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
         f'width="100%" style="max-width:{w}px;display:block;margin:0 auto;">'
-        f'{markers}{body}</svg>'
+        f"{markers}{body}</svg>"
     )

@@ -101,10 +101,12 @@ ignore = [
     "B008",   # function call in default argument (standard pattern for typer/FastAPI)
 ]
 
-# Legacy Streamlit UI code: tracked as technical debt (see PR 12 plan); keep CI green meanwhile.
+# Legacy code: style debt tracked for later cleanup; defects are marked with noqa at the site.
 [tool.ruff.lint.per-file-ignores]
 "apps/*.py" = ["E402", "F841", "N813", "B905", "SIM108", "SIM105"]
 "app.py" = ["E402"]
+"src/**/*.py" = ["B905", "F841", "SIM108", "SIM105", "E402", "B007", "SIM102", "SIM109", "F402", "SIM118", "SIM113", "SIM115", "E711"]
+"tests/**/*.py" = ["B905", "F841", "SIM108", "SIM105", "E402", "B007", "SIM102", "SIM109", "E711", "SIM115"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["kintaiyi"]

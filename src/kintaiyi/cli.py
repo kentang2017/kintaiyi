@@ -127,9 +127,7 @@ _LIFE_PLATE_JI = frozenset({3, 4})
 def _resolve_life_plate_ji(plate_ji: int, modified: bool) -> int:
     """Resolve life-mode plate ji_style from --plate-ji / --modified."""
     if plate_ji not in _LIFE_PLATE_JI:
-        raise typer.BadParameter(
-            f"--plate-ji must be 3 (時計落宮) or 4 (分計落宮); got {plate_ji}."
-        )
+        raise typer.BadParameter(f"--plate-ji must be 3 (時計落宮) or 4 (分計落宮); got {plate_ji}.")
     if modified:
         if plate_ji != 3:
             raise typer.BadParameter(

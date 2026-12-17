@@ -27,30 +27,34 @@ def inner_outer_rows(
     wai = wai or {}
     if nei:
         yao = nei.get("爻名") or nei.get("動爻")
-        rows.append({
-            "層次": f"{scope}內",
-            "卦": _cell_str(nei.get("內卦")),
-            "卦序": _cell_str(nei.get("卦序")),
-            "入卦年": _cell_str(nei.get("入卦年數")),
-            "動爻": _cell_str(yao),
-            "四象": _cell_str(nei.get("四象")),
-            "策數": _cell_str(nei.get("策數")),
-            "備註": _cell_str(nei.get("要訣")),
-        })
+        rows.append(
+            {
+                "層次": f"{scope}內",
+                "卦": _cell_str(nei.get("內卦")),
+                "卦序": _cell_str(nei.get("卦序")),
+                "入卦年": _cell_str(nei.get("入卦年數")),
+                "動爻": _cell_str(yao),
+                "四象": _cell_str(nei.get("四象")),
+                "策數": _cell_str(nei.get("策數")),
+                "備註": _cell_str(nei.get("要訣")),
+            }
+        )
     if wai:
         note = wai.get("要訣", "")
         if wai.get("三才"):
             note = f"{wai['三才']}；{note}" if note else wai["三才"]
-        rows.append({
-            "層次": f"{scope}外",
-            "卦": _cell_str(wai.get("外卦")),
-            "卦序": _cell_str(wai.get("卦序")),
-            "入卦年": _cell_str(wai.get("入卦年數")),
-            "動爻": _cell_str(wai.get("動爻")),
-            "四象": _cell_str(wai.get("四象")),
-            "策數": _cell_str(wai.get("策數")),
-            "備註": _cell_str(note),
-        })
+        rows.append(
+            {
+                "層次": f"{scope}外",
+                "卦": _cell_str(wai.get("外卦")),
+                "卦序": _cell_str(wai.get("卦序")),
+                "入卦年": _cell_str(wai.get("入卦年數")),
+                "動爻": _cell_str(wai.get("動爻")),
+                "四象": _cell_str(wai.get("四象")),
+                "策數": _cell_str(wai.get("策數")),
+                "備註": _cell_str(note),
+            }
+        )
     return rows
 
 
@@ -79,15 +83,17 @@ def limit_rows(v9: dict | None) -> list[dict]:
         info = v9.get(key) or {}
         if not info:
             continue
-        rows.append({
-            "限名": _cell_str(label),
-            "大限": _cell_str(info.get("大限元數")),
-            "小限": _cell_str(info.get("小限元數")),
-            "入小限序": _cell_str(info.get("入小限序")),
-            "入限年數": _cell_str(info.get("入限年數")),
-            "臨數終": "是" if info.get("臨數終") else "否",
-            "斷語": _cell_str(info.get("斷語")),
-        })
+        rows.append(
+            {
+                "限名": _cell_str(label),
+                "大限": _cell_str(info.get("大限元數")),
+                "小限": _cell_str(info.get("小限元數")),
+                "入小限序": _cell_str(info.get("入小限序")),
+                "入限年數": _cell_str(info.get("入限年數")),
+                "臨數終": "是" if info.get("臨數終") else "否",
+                "斷語": _cell_str(info.get("斷語")),
+            }
+        )
     return rows
 
 
@@ -98,26 +104,16 @@ def guiyun_summary_lines(v9: dict | None, *, limit: int = 4) -> list[str]:
     dy = v9.get("大遊軌運") or {}
     xy = v9.get("小遊軌運") or {}
     if dy.get("重卦"):
-        lines.append(
-            f"大遊·{dy['重卦']}{dy.get('內爻名', '')}"
-            f"（策{dy.get('總策', '—')}）"
-        )
+        lines.append(f"大遊·{dy['重卦']}{dy.get('內爻名', '')}（策{dy.get('總策', '—')}）")
     if xy.get("重卦"):
-        lines.append(
-            f"小遊·{xy['重卦']}{xy.get('內爻名', '')}"
-            f"（策{xy.get('總策', '—')}）"
-        )
+        lines.append(f"小遊·{xy['重卦']}{xy.get('內爻名', '')}（策{xy.get('總策', '—')}）")
     if v9.get("大遊落宮") or v9.get("小遊落宮"):
-        lines.append(
-            f"落宮·{v9.get('大遊落宮', '—')}/{v9.get('小遊落宮', '—')}"
-        )
+        lines.append(f"落宮·{v9.get('大遊落宮', '—')}/{v9.get('小遊落宮', '—')}")
     xz = v9.get("小遊行爻災祥") or {}
     if xz.get("斷語"):
         lines.append(_clip(f"行爻·{xz['斷語']}", 52))
     yj = v9.get("陽九限數") or {}
     bl = v9.get("百六限數") or {}
     if yj or bl:
-        lines.append(
-            f"限數·陽九{yj.get('入限年數', '—')}／百六{bl.get('入限年數', '—')}年"
-        )
+        lines.append(f"限數·陽九{yj.get('入限年數', '—')}／百六{bl.get('入限年數', '—')}年")
     return lines[:limit]

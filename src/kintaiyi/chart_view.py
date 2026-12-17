@@ -26,13 +26,33 @@ _LR_GENERAL_MAP = dict(
 )
 
 _PALACE_TEMPLATE = {
-    "巳": ("大神", "楚"), "午": ("大威", "荊州"), "未": ("天道", "秦"), "坤": ("大武", "梁州"),
-    "申": ("武德", "晉"), "酉": ("太簇", "趙雍"), "戌": ("陰主", "魯"), "乾": ("陰德", "冀州"),
-    "亥": ("大義", "衛"), "子": ("地主", "齊兗"), "丑": ("陽德", "吳"), "艮": ("和德", "青州"),
-    "寅": ("呂申", "燕"), "卯": ("高叢", "徐州"), "辰": ("太陽", "鄭"), "巽": ("大炅", "揚州"),
+    "巳": ("大神", "楚"),
+    "午": ("大威", "荊州"),
+    "未": ("天道", "秦"),
+    "坤": ("大武", "梁州"),
+    "申": ("武德", "晉"),
+    "酉": ("太簇", "趙雍"),
+    "戌": ("陰主", "魯"),
+    "乾": ("陰德", "冀州"),
+    "亥": ("大義", "衛"),
+    "子": ("地主", "齊兗"),
+    "丑": ("陽德", "吳"),
+    "艮": ("和德", "青州"),
+    "寅": ("呂申", "燕"),
+    "卯": ("高叢", "徐州"),
+    "辰": ("太陽", "鄭"),
+    "巽": ("大炅", "揚州"),
 }
 _BAGUA_BY_GONG_NUM = {
-    1: "乾", 2: "離", 3: "艮", 4: "震", 5: "中", 6: "兌", 7: "坤", 8: "坎", 9: "巽",
+    1: "乾",
+    2: "離",
+    3: "艮",
+    4: "震",
+    5: "中",
+    6: "兌",
+    7: "坤",
+    8: "坎",
+    9: "巽",
 }
 _EIGHT_ORDER = [1, 2, 3, 4, 6, 7, 8, 9]
 _GEJU_OPP = {1: 9, 9: 1, 2: 8, 8: 2, 3: 7, 7: 3, 4: 6, 6: 4}
@@ -120,9 +140,7 @@ def _wuyun_lines(ttext: dict) -> list[str]:
     sitian = wl.get("司天", "")
     zaiquan = wl.get("在泉", "")
     if sitian or zaiquan:
-        lines.append(
-            f"司天{sitian}{wl.get('司天化', '')} / 在泉{zaiquan}{wl.get('在泉化', '')}".strip(" /")
-        )
+        lines.append(f"司天{sitian}{wl.get('司天化', '')} / 在泉{zaiquan}{wl.get('在泉化', '')}".strip(" /"))
     if wl.get("主氣"):
         lines.append(f"主氣·{wl['主氣']}")
     if wl.get("客氣"):
@@ -303,7 +321,7 @@ def _split_planets(cell: str, tokens: tuple[str, ...]) -> list[str]:
         for token in tokens:
             if remaining.startswith(token):
                 result.append(token.replace("\u3000", "").strip() or token.strip())
-                remaining = remaining[len(token):]
+                remaining = remaining[len(token) :]
                 matched = True
                 break
         if not matched:
@@ -311,7 +329,9 @@ def _split_planets(cell: str, tokens: tuple[str, ...]) -> list[str]:
     return result
 
 
-def _planet_ring(year: int, month: int, day: int, hour: int, minute: int, *, life: bool = False) -> list[tuple[str, list[str]]]:
+def _planet_ring(
+    year: int, month: int, day: int, hour: int, minute: int, *, life: bool = False
+) -> list[tuple[str, list[str]]]:
     from .kintaiyi import find_stars  # noqa: PLC0415 — 避免模組載入循環
 
     tokens = _PLANET_TOKENS_LIFE if life else _PLANET_TOKENS
@@ -325,10 +345,7 @@ def _planet_ring(year: int, month: int, day: int, hour: int, minute: int, *, lif
             cells[zhi] = label
         else:
             cells[zhi] += label
-    return [
-        (branch, _split_planets(cells[branch], tokens))
-        for branch in _PLANET_RING_BRANCHES
-    ]
+    return [(branch, _split_planets(cells[branch], tokens)) for branch in _PLANET_RING_BRANCHES]
 
 
 def _planet_ring_lines(branch: str, planets: list[str]) -> list[str]:
@@ -404,7 +421,7 @@ def _palace_branch_lines(branch: str, ttext: dict) -> list[str]:
             break
     vol11 = ttext.get("卷十一") or {}
     zy = vol11.get("州國災變月數") or {}
-    for hit in (zy.get("災月") or []):
+    for hit in zy.get("災月") or []:
         if hit.get("月建") == branch:
             lines.append(_clip(hit.get("斷語", ""), 56))
             break
@@ -450,7 +467,7 @@ def _door_lines(door: str, ttext: dict) -> list[str]:
         blob = f"{label}{text}"
         if door in blob or door.replace("門", "") in blob:
             lines.append(_clip(f"{label}·{text}", 64))
-    for item in (bm.get("通變") or []):
+    for item in bm.get("通變") or []:
         if door in str(item):
             lines.append(_clip(str(item), 64))
     jueyi = (ttext.get("神將所主") or {}).get("陰陽絕易") or {}
@@ -519,9 +536,7 @@ def _life_center_lines(ttext: dict, life_pan: dict | None) -> list[str]:
     cur = fly.get("當前") or {}
     if cur.get("飛祿宮") or cur.get("飛馬宮"):
         period = f"（{cur['期間']}）" if cur.get("期間") else ""
-        lines.append(
-            f"祿{cur.get('飛祿宮', '—')}馬{cur.get('飛馬宮', '—')}{period}"
-        )
+        lines.append(f"祿{cur.get('飛祿宮', '—')}馬{cur.get('飛馬宮', '—')}{period}")
     return lines
 
 
@@ -587,8 +602,7 @@ def _hour_general_ring(ty) -> list[tuple[str, str, str]]:
     general_by_branch = dict(zip(keys, mapped))
     earth_by_branch = dict(zip(_LR_GENERAL_KEYS, earth_sky))
     return [
-        (branch, general_by_branch.get(branch, ""), earth_by_branch.get(branch, ""))
-        for branch in _SIXTEEN_BRANCHES
+        (branch, general_by_branch.get(branch, ""), earth_by_branch.get(branch, "")) for branch in _SIXTEEN_BRANCHES
     ]
 
 
@@ -648,7 +662,12 @@ def build_chart_view_model(
 
         if ty_obj is not None:
             ring = _planet_ring(
-                ty_obj.year, ty_obj.month, ty_obj.day, ty_obj.hour, ty_obj.minute, life=True,
+                ty_obj.year,
+                ty_obj.month,
+                ty_obj.day,
+                ty_obj.hour,
+                ty_obj.minute,
+                life=True,
             )
             _fill_planet_ring(sectors, 5, ring)
 
@@ -702,14 +721,22 @@ def build_chart_view_model(
 
     if ty_obj is not None:
         ring = _planet_ring(
-            ty_obj.year, ty_obj.month, ty_obj.day, ty_obj.hour, ty_obj.minute,
+            ty_obj.year,
+            ty_obj.month,
+            ty_obj.day,
+            ty_obj.hour,
+            ty_obj.minute,
         )
 
         if style in (0, 1):
             _fill_planet_ring(sectors, 5, ring)
         elif style == 2:
             _, golden_rows = config.gpan1(
-                ty_obj.year, ty_obj.month, ty_obj.day, ty_obj.hour, ty_obj.minute,
+                ty_obj.year,
+                ty_obj.month,
+                ty_obj.day,
+                ty_obj.hour,
+                ty_obj.minute,
             )
             for i, row in enumerate(golden_rows[:8]):
                 trigram, star, door = row[0], row[1], row[2]
@@ -916,11 +943,7 @@ def _gongs_for_geju_entry(key: str, val: str, ttext: dict) -> list[int]:
     opp = _GEJU_OPP.get(ty)
     blob = f"{key}{val}"
 
-    if key == "掩":
-        gongs.add(ty)
-    elif "關囚" in key:
-        gongs.add(ty)
-    elif key.startswith("囚("):
+    if key == "掩" or "關囚" in key or key.startswith("囚("):
         gongs.add(ty)
     elif key.startswith("關("):
         for ent in ("主大", "主參", "客大", "客參"):
@@ -961,9 +984,7 @@ def _gongs_for_geju_entry(key: str, val: str, ttext: dict) -> list[int]:
                 g = _entity_gong(ent, ttext)
                 if g:
                     gongs.add(g)
-    elif key == "提挾":
-        gongs.add(ty)
-    elif "執" in key:
+    elif key == "提挾" or "執" in key:
         gongs.add(ty)
     elif "提格" in key and opp:
         gongs.add(opp)
@@ -1061,12 +1082,9 @@ def _geju_label_tspans(entries: list[dict]) -> str:
         color = _geju_text_color(short, ent.get("tone", "info"))
         if i > 0:
             sep = _GEJU_LABEL_SEP_COLOR
-            parts.append(
-                f'<tspan fill="{sep}" style="fill:{sep} !important">·</tspan>'
-            )
+            parts.append(f'<tspan fill="{sep}" style="fill:{sep} !important">·</tspan>')
         parts.append(
-            f'<tspan class="taiyi-geju-c-{short}" fill="{color}" '
-            f'style="fill:{color} !important">{short}</tspan>'
+            f'<tspan class="taiyi-geju-c-{short}" fill="{color}" style="fill:{color} !important">{short}</tspan>'
         )
     return "".join(parts)
 
@@ -1077,10 +1095,7 @@ def geju_label_css() -> str:
         "    .taiyi-svg-root .taiyi-geju-label tspan { font-weight: 700 !important; }",
     ]
     for short, (_bg, _stroke, text) in _GEJU_SHORT_COLORS.items():
-        rules.append(
-            f"    .taiyi-svg-root .taiyi-geju-c-{short} "
-            f"{{ fill: {text} !important; }}"
-        )
+        rules.append(f"    .taiyi-svg-root .taiyi-geju-c-{short} {{ fill: {text} !important; }}")
     return "\n".join(rules)
 
 
@@ -1300,10 +1315,12 @@ def build_geju_overlay_svg(
             if not short or short in seen:
                 continue
             seen.add(short)
-            entries.append({
-                "short": short,
-                "tone": item.get("tone", "info"),
-            })
+            entries.append(
+                {
+                    "short": short,
+                    "tone": item.get("tone", "info"),
+                }
+            )
         if not entries:
             continue
 
@@ -1339,10 +1356,7 @@ _GUXU_OUTER_STROKE_WIDTH = 2.0
 
 
 def _guxu_text_style(fill: str) -> str:
-    return (
-        f"fill:{fill} !important;paint-order:stroke;"
-        f"stroke:#141826;stroke-width:{_GUXU_LABEL_STROKE}px"
-    )
+    return f"fill:{fill} !important;paint-order:stroke;stroke:#141826;stroke-width:{_GUXU_LABEL_STROKE}px"
 
 
 def _guxu_short_char(guxu: str) -> str:
@@ -1408,14 +1422,16 @@ def _guxu_sync_layer_layouts(chart_style: int, *, is_life: bool) -> list[dict]:
     for layer_num in (3, 4, 5):
         count, order = specs[layer_num]
         idx = layer_num - 1
-        layouts.append({
-            "layer": f"layer{layer_num}",
-            "layer_num": layer_num,
-            "inner_radius": inner_base + idx * gap,
-            "outer_radius": inner_base + layer_num * gap,
-            "sector_count": count,
-            "branch_order": order,
-        })
+        layouts.append(
+            {
+                "layer": f"layer{layer_num}",
+                "layer_num": layer_num,
+                "inner_radius": inner_base + idx * gap,
+                "outer_radius": inner_base + layer_num * gap,
+                "sector_count": count,
+                "branch_order": order,
+            }
+        )
     return layouts
 
 
@@ -1534,8 +1550,7 @@ def build_guxu_overlay_svg(
 
     parts = [
         '<g class="taiyi-guxu-overlay" data-source="server">',
-        '<defs><marker id="guxu-arrowhead" markerWidth="3" markerHeight="3" '
-        'refX="2.5" refY="1.5" orient="auto">',
+        '<defs><marker id="guxu-arrowhead" markerWidth="3" markerHeight="3" refX="2.5" refY="1.5" orient="auto">',
         f'<path d="M0,0 L3,1.5 L0,3 Z" fill="{_GUXU_ARROW_COLOR}"/></marker></defs>',
     ]
 
@@ -1598,7 +1613,10 @@ def build_guxu_overlay_svg(
         )
         attack_offset = 14.0 if br in label_drawn else 0.0
         cx, cy = _guxu_label_xy(
-            br, label_layout, radius=outer_label_r, tangential_offset=attack_offset,
+            br,
+            label_layout,
+            radius=outer_label_r,
+            tangential_offset=attack_offset,
         )
         parts.append(
             f'<text class="taiyi-guxu-label taiyi-guxu-label-attack" data-branch="{br}" '

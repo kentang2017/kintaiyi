@@ -70,10 +70,7 @@ def shier_fenye(zhi: str | None = None) -> dict | list:
             "次舍": ci,
             "斷語": f"{zhi}為{guo}分，于野為{zhou}",
         }
-    return [
-        {"地支": z, "國": v[0], "州": v[1], "次舍": v[2]}
-        for z, v in _SHIER_FENYE.items()
-    ]
+    return [{"地支": z, "國": v[0], "州": v[1], "次舍": v[2]} for z, v in _SHIER_FENYE.items()]
 
 
 def jiugong_fenye(gong: int | str | None = None) -> dict | list:
@@ -150,8 +147,5 @@ def zonghe(ty: int | str, year_zhi: str | None = None) -> dict:
         "九宮分野表": jiugong_fenye(),
         "絳宮明堂玉堂": tegong_fenye(),
         "歲建分野": shier,
-        "要訣": (
-            f"太乙在{palace.get('宮名', '')}宮，主{palace.get('州', '')}；"
-            f"天有十二次，地有十二辰，王侯之所國"
-        ),
+        "要訣": (f"太乙在{palace.get('宮名', '')}宮，主{palace.get('州', '')}；天有十二次，地有十二辰，王侯之所國"),
     }
