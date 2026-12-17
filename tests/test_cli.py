@@ -17,23 +17,51 @@ def test_version():
 
 def test_calculate_year_mode():
     result = runner.invoke(
-        app, ["calculate", "--year", "1552", "--month", "9", "--day", "24", "--hour", "0", "--minute", "0", "--mode", "year"]
+        app,
+        [
+            "calculate",
+            "--year",
+            "1552",
+            "--month",
+            "9",
+            "--day",
+            "24",
+            "--hour",
+            "0",
+            "--minute",
+            "0",
+            "--mode",
+            "year",
+        ],
     )
     assert result.exit_code == 0
     assert "太乙計" in result.output
 
 
 def test_calculate_date_time_shorthand():
-    result = runner.invoke(
-        app, ["calculate", "--date", "1552-09-24", "--time", "00:00", "--mode", "year"]
-    )
+    result = runner.invoke(app, ["calculate", "--date", "1552-09-24", "--time", "00:00", "--mode", "year"])
     assert result.exit_code == 0
     assert "太乙計" in result.output
 
 
 def test_calculate_day_mode():
     result = runner.invoke(
-        app, ["calculate", "--year", "2026", "--month", "3", "--day", "24", "--hour", "12", "--minute", "30", "--mode", "day"]
+        app,
+        [
+            "calculate",
+            "--year",
+            "2026",
+            "--month",
+            "3",
+            "--day",
+            "24",
+            "--hour",
+            "12",
+            "--minute",
+            "30",
+            "--mode",
+            "day",
+        ],
     )
     assert result.exit_code == 0
     assert "日計" in result.output
@@ -42,7 +70,23 @@ def test_calculate_day_mode():
 def test_calculate_json_output():
     result = runner.invoke(
         app,
-        ["calculate", "--year", "2026", "--month", "3", "--day", "24", "--hour", "12", "--minute", "30", "--mode", "year", "--output", "json"],
+        [
+            "calculate",
+            "--year",
+            "2026",
+            "--month",
+            "3",
+            "--day",
+            "24",
+            "--hour",
+            "12",
+            "--minute",
+            "30",
+            "--mode",
+            "year",
+            "--output",
+            "json",
+        ],
     )
     assert result.exit_code == 0
     data = json.loads(result.output)
@@ -52,7 +96,23 @@ def test_calculate_json_output():
 def test_calculate_markdown_output():
     result = runner.invoke(
         app,
-        ["calculate", "--year", "2026", "--month", "3", "--day", "24", "--hour", "12", "--minute", "30", "--mode", "year", "--output", "markdown"],
+        [
+            "calculate",
+            "--year",
+            "2026",
+            "--month",
+            "3",
+            "--day",
+            "24",
+            "--hour",
+            "12",
+            "--minute",
+            "30",
+            "--mode",
+            "year",
+            "--output",
+            "markdown",
+        ],
     )
     assert result.exit_code == 0
     assert "| 項目 | 內容 |" in result.output
@@ -62,7 +122,23 @@ def test_calculate_markdown_output():
 def test_calculate_life_mode():
     result = runner.invoke(
         app,
-        ["calculate", "--year", "2026", "--month", "3", "--day", "24", "--hour", "12", "--minute", "30", "--mode", "life", "--sex", "male"],
+        [
+            "calculate",
+            "--year",
+            "2026",
+            "--month",
+            "3",
+            "--day",
+            "24",
+            "--hour",
+            "12",
+            "--minute",
+            "30",
+            "--mode",
+            "life",
+            "--sex",
+            "male",
+        ],
     )
     assert result.exit_code == 0
     assert "性別" in result.output
@@ -71,7 +147,21 @@ def test_calculate_life_mode():
 def test_calculate_life_mode_requires_sex():
     result = runner.invoke(
         app,
-        ["calculate", "--year", "2026", "--month", "3", "--day", "24", "--hour", "12", "--minute", "30", "--mode", "life"],
+        [
+            "calculate",
+            "--year",
+            "2026",
+            "--month",
+            "3",
+            "--day",
+            "24",
+            "--hour",
+            "12",
+            "--minute",
+            "30",
+            "--mode",
+            "life",
+        ],
     )
     assert result.exit_code != 0
 
@@ -112,7 +202,21 @@ def test_calculate_method_out_of_range_is_rejected():
 def test_calculate_out_of_range_calendar_date_gives_friendly_error():
     result = runner.invoke(
         app,
-        ["calculate", "--year", "2023", "--month", "2", "--day", "29", "--hour", "12", "--minute", "0", "--mode", "year"],
+        [
+            "calculate",
+            "--year",
+            "2023",
+            "--month",
+            "2",
+            "--day",
+            "29",
+            "--hour",
+            "12",
+            "--minute",
+            "0",
+            "--mode",
+            "year",
+        ],
     )
     assert result.exit_code != 0
     assert "out of range" in result.output

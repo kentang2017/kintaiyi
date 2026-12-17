@@ -29,9 +29,7 @@ class CerebrasClient:
     def _is_quota_error(exc):
         """Return True if *exc* signals a daily token-quota limit."""
         msg = str(exc).lower()
-        return "429" in msg and (
-            "token" in msg or "quota" in msg or "too_many_tokens" in msg
-        )
+        return "429" in msg and ("token" in msg or "quota" in msg or "too_many_tokens" in msg)
 
     def _call_with_retry(self, fn, *args, **kwargs):
         """Call *fn* with retry on transient errors (429 bursts, 5xx, connection).

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 朓胸定數 (Tiao-Nuo Dingshu) — 入轉中心差補正
 
@@ -9,20 +8,21 @@
 1. 天文近似：以 Meeus 月球平近點角 (mean anomaly) 映射至 1～28 日立成表
 2. 古典路徑：若有朔積分，可走 calc_ru_li（保留介面）
 """
+
 from __future__ import annotations
 
-from typing import NamedTuple, Tuple, Dict, Any, Optional
 from array import array
+from typing import Any, NamedTuple
 
 
 class TiaoNuoEntry(NamedTuple):
-    gain_loss: int          # 損益率（正=益，負=損）
-    tiao_nu: int            # 朓胸積（正=朓，負=胸）
+    gain_loss: int  # 損益率（正=益，負=損）
+    tiao_nu: int  # 朓胸積（正=朓，負=胸）
     is_special: bool = False
-    chu_shu: int = 0        # 初數（特殊日）
-    mo_shu: int = 0         # 末數
-    chu_lv: int = 0         # 初率
-    mo_lv: int = 0          # 末率
+    chu_shu: int = 0  # 初數（特殊日）
+    mo_shu: int = 0  # 末數
+    chu_lv: int = 0  # 初率
+    mo_lv: int = 0  # 末率
 
 
 # 日法（卷一常用一萬〇五百）
@@ -32,9 +32,8 @@ RI_FA = 10500
 # 完整 1～28 日立成表（《太乙統宗寶鑑》卷一）
 # 特殊日（7、14、21、28）填入初數／末數／初率／末率
 # ------------------------------------------------------------------
-TIAO_NUO_TABLE: Tuple[TiaoNuoEntry, ...] = (
+TIAO_NUO_TABLE: tuple[TiaoNuoEntry, ...] = (
     TiaoNuoEntry(0, 0),  # index 0 unused
-
     # 初一日
     TiaoNuoEntry(30, 0),
     # 初二日
@@ -113,7 +112,7 @@ def lunar_mean_anomaly_deg(jd: float) -> float:
     return M
 
 
-def anomaly_to_ru_zhuan(M_deg: float, ri_fa: int = RI_FA) -> Tuple[int, int]:
+def anomaly_to_ru_zhuan(M_deg: float, ri_fa: int = RI_FA) -> tuple[int, int]:
     """
     將平近點角映射至古典 1～28 日立成表。
 
@@ -122,14 +121,14 @@ def anomaly_to_ru_zhuan(M_deg: float, ri_fa: int = RI_FA) -> Tuple[int, int]:
     """
     frac = (M_deg % 360.0) / 360.0
     total = frac * 28.0
-    day = int(total) % 28 + 1          # 1～28
+    day = int(total) % 28 + 1  # 1～28
     yu = int((total % 1.0) * ri_fa)
     if yu >= ri_fa:
         yu = ri_fa - 1
     return day, yu
 
 
-def ru_zhuan_from_jd(jd: float, ri_fa: int = RI_FA) -> Tuple[int, int, float]:
+def ru_zhuan_from_jd(jd: float, ri_fa: int = RI_FA) -> tuple[int, int, float]:
     """由儒略日直接得到入轉日、入轉餘、以及原始平近點角（度）。"""
     M = lunar_mean_anomaly_deg(jd)
     day, yu = anomaly_to_ru_zhuan(M, ri_fa)
@@ -153,7 +152,7 @@ def calc_tiaonuo_detail(
     ru_zhuan_day: int,
     ru_zhuan_yu: int,
     ri_fa: int = RI_FA,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     求朓胸定數，並回傳卷一所有中間組數。
 
@@ -170,7 +169,7 @@ def calc_tiaonuo_detail(
     base = entry.tiao_nu
     gain = entry.gain_loss
 
-    result: Dict[str, Any] = {
+    result: dict[str, Any] = {
         "入轉日": ru_zhuan_day,
         "入轉餘": yu,
         "損益率": gain,
@@ -218,7 +217,7 @@ def apply_tiaonuo(
     jing_xiao_yu: int,
     tiaonuo: int,
     ri_fa: int = RI_FA,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """
     套用到經朔小餘 → (大餘進退, 定小餘)
     古籍：朓減、胸加。
@@ -236,9 +235,9 @@ def apply_tiaonuo(
 
 def full_tiaonuo_pipeline(
     jd: float,
-    jing_xiao_yu: Optional[int] = None,
+    jing_xiao_yu: int | None = None,
     ri_fa: int = RI_FA,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     完整卷一流程：儒略日 → 入轉 → 立成表 → 朓胸定數 → 定朔小餘
 
@@ -254,12 +253,14 @@ def full_tiaonuo_pipeline(
 
     da_tui, ding_xiao = apply_tiaonuo(jing_xiao_yu, detail["朓胸定數"], ri_fa)
 
-    detail.update({
-        "平近點角": round(M_deg, 4),
-        "經朔小餘": jing_xiao_yu,
-        "定朔大餘進退": da_tui,
-        "定朔小餘": ding_xiao,
-    })
+    detail.update(
+        {
+            "平近點角": round(M_deg, 4),
+            "經朔小餘": jing_xiao_yu,
+            "定朔大餘進退": da_tui,
+            "定朔小餘": ding_xiao,
+        }
+    )
     return detail
 
 
@@ -270,7 +271,7 @@ LI_YING_CHA = 2217032
 LI_ZHONG_FEN = 289302
 
 
-def calc_ru_li(shuo_ji_fen: int) -> Tuple[int, int]:
+def calc_ru_li(shuo_ji_fen: int) -> tuple[int, int]:
     """
     求入曆日及餘（古典路徑，需真實朔積分）。
     目前常數為示意，實際應依所用曆法精確填入。

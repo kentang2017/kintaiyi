@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date
 import datetime as _dt
+from datetime import date
 
-from . import config
-from . import taiyi_life_dict
-from . import guiyun
+from . import config, guiyun, taiyi_life_dict
 from .mingfa_songs import (
     SAN_XIAN_DUAN,
     STAR_WANG_ZHI,
@@ -17,7 +15,7 @@ from .mingfa_songs import (
 from .tongyun_extras import _bits_from_code, _flip_yao, _gua_code
 
 _DI_ZHI = list(config.di_zhi)
-_TWELVE_PALACES = "命宮,兄弟,妻妾,子孫,財帛,田宅,官祿,奴僕,疾厄,福德,相貌,父母".split(",")
+_TWELVE_PALACES = ["命宮", "兄弟", "妻妾", "子孫", "財帛", "田宅", "官祿", "奴僕", "疾厄", "福德", "相貌", "父母"]
 _OPPOSITE = dict(zip(_DI_ZHI, _DI_ZHI[6:] + _DI_ZHI[:6]))
 
 _SANHE = {
@@ -66,8 +64,22 @@ _PALACE_STATE_MEAN = {
 }
 
 _STAR_PRIORITY = (
-    "君基", "臣基", "民基", "五福", "文昌", "計神", "小游",
-    "主大", "客大", "主參", "客參", "始擊", "飛符", "四神", "天乙", "地乙",
+    "君基",
+    "臣基",
+    "民基",
+    "五福",
+    "文昌",
+    "計神",
+    "小游",
+    "主大",
+    "客大",
+    "主參",
+    "客參",
+    "始擊",
+    "飛符",
+    "四神",
+    "天乙",
+    "地乙",
 )
 
 _YINGCHA = 2
@@ -113,11 +125,13 @@ def fly_lu_ma_limits(day_gan: str, sex: str, age: int | None = None) -> dict:
         end = begin + 9
         lu_zhi = config.new_list(_DI_ZHI, changsheng)[p % 12]
         ma_zhi = config.new_list(list(reversed(_DI_ZHI)), changsheng)[p % 12]
-        periods.append({
-            "歲數": f"{begin}-{end}",
-            "飛祿宮": lu_zhi,
-            "飛馬宮": ma_zhi,
-        })
+        periods.append(
+            {
+                "歲數": f"{begin}-{end}",
+                "飛祿宮": lu_zhi,
+                "飛馬宮": ma_zhi,
+            }
+        )
     active = None
     if age >= start_age:
         p = min((age - start_age) // 10, 11)
@@ -199,7 +213,11 @@ def _branch_for_palace(palace_map: dict[str, str], palace: str) -> str | None:
 
 
 def palace_wangshuai(
-    taiyi, sex: str, *, palace_map: dict | None = None, plate_ji: int = 4,
+    taiyi,
+    sex: str,
+    *,
+    palace_map: dict | None = None,
+    plate_ji: int = 4,
 ) -> dict:
     """十二宮旺衰絕空刑（卷二十）：空宮取對宮，合星等第論休咎。"""
     palace_map = palace_map or taiyi._twelve_palace_map(sex)
@@ -292,11 +310,7 @@ def qi_ou_he_analysis(taiyi, *, plate_ji: int = 4) -> dict:
         "陰陽相配": label,
         "和數類型": he_type,
         "特殊數": special,
-        "要訣": (
-            f"定算{ding}為{he_type}"
-            + (f"，{special}" if special else "")
-            + f"；{label}"
-        ),
+        "要訣": (f"定算{ding}為{he_type}" + (f"，{special}" if special else "") + f"；{label}"),
     }
 
 
@@ -324,19 +338,15 @@ def san_cai_wu_suan(taiyi, *, plate_ji: int = 4) -> dict:
         flags = _calc_sancai_flags(val)
         parts[name] = {"數": val, "缺失": flags or ["俱全"]}
         all_flags.extend(flags)
-    triple_none = all(
-        _calc_sancai_flags(v) == ["無天", "無地", "無人"]
-        for v in (home, away, ding)
-    )
+    triple_none = all(_calc_sancai_flags(v) == ["無天", "無地", "無人"] for v in (home, away, ding))
     return {
         "三才": parts,
         "三才俱無": triple_none,
         "要訣": (
             "三才俱無，災禍尤重，宜修德禳之"
             if triple_none
-            else "；".join(
-                f"{k}缺{''.join(v['缺失'])}" for k, v in parts.items() if v["缺失"] != ["俱全"]
-            ) or "三才俱全"
+            else "；".join(f"{k}缺{''.join(v['缺失'])}" for k, v in parts.items() if v["缺失"] != ["俱全"])
+            or "三才俱全"
         ),
     }
 
@@ -420,11 +430,27 @@ def jibing_duan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
     all_stars: dict[str, set[str]] = {}
     for palace, tokens in palaces.items():
         names = set()
-        for t in (tokens or []):
+        for t in tokens or []:
             if not t or t == "空格":
                 continue
-            for n in ("主參", "客參", "主大", "客大", "始擊", "文昌", "計神", "小游",
-                       "君基", "臣基", "民基", "五福", "飛符", "四神", "天乙", "地乙"):
+            for n in (
+                "主參",
+                "客參",
+                "主大",
+                "客大",
+                "始擊",
+                "文昌",
+                "計神",
+                "小游",
+                "君基",
+                "臣基",
+                "民基",
+                "五福",
+                "飛符",
+                "四神",
+                "天乙",
+                "地乙",
+            ):
                 if n in t:
                     names.add(n)
         all_stars[palace] = names
@@ -434,6 +460,7 @@ def jibing_duan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
     # 身宮：透過 palace_map 取
     palace_map = taiyi._twelve_palace_map(sex)
     from .shiti_jinfu import _life_core  # noqa: PLC0415
+
     shen_zhi = _life_core(taiyi, sex)["安身宮"]
     shen_palace = palace_map.get(shen_zhi, "")
     shen_stars = all_stars.get(shen_palace, set())
@@ -448,7 +475,8 @@ def jibing_duan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
         "疾病斷": hits or ["身命宮無主病之星曜同宮組合"],
         "要訣": (
             "；".join(f"{'、'.join(sorted(s))}同宮：{d}" for s, d in _JIBING.items() if s <= combined)
-            if hits else "身命宮星曜未觸發主病組合"
+            if hits
+            else "身命宮星曜未觸發主病組合"
         ),
     }
 
@@ -507,13 +535,30 @@ _GONG_JIXIONG = {
 }
 
 # 吉星 / 凶星分類（卷二十）
-_JIXING = frozenset({
-    "君基", "臣基", "民基", "五福", "文昌", "計神", "小游",
-    "主大", "客大", "主參", "客參",
-})
-_XIONGXING = frozenset({
-    "始擊", "飛符", "四神", "天乙", "地乙",
-})
+_JIXING = frozenset(
+    {
+        "君基",
+        "臣基",
+        "民基",
+        "五福",
+        "文昌",
+        "計神",
+        "小游",
+        "主大",
+        "客大",
+        "主參",
+        "客參",
+    }
+)
+_XIONGXING = frozenset(
+    {
+        "始擊",
+        "飛符",
+        "四神",
+        "天乙",
+        "地乙",
+    }
+)
 
 
 def gong_jixiong_zongduan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
@@ -532,7 +577,7 @@ def gong_jixiong_zongduan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
         if not duan:
             continue
         stars = set()
-        for t in (tokens or []):
+        for t in tokens or []:
             if not t or t == "空格":
                 continue
             for n in _JIXING | _XIONGXING:
@@ -555,10 +600,7 @@ def gong_jixiong_zongduan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
         }
     return {
         "十二宮總斷": result,
-        "要訣": (
-            "；".join(f"{p}：{v['總斷'][:20]}" for p, v in result.items())
-            if result else "十二宮星曜未明"
-        ),
+        "要訣": ("；".join(f"{p}：{v['總斷'][:20]}" for p, v in result.items()) if result else "十二宮星曜未明"),
     }
 
 
@@ -618,16 +660,23 @@ def liunian_geju_duan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
         "流年格局斷": result,
         "要訣": (
             "；".join(f"{k}：{v['斷語'][0]}" for k, v in result.items() if v["斷語"])
-            if result else "命盤無掩擊迫格關囚對等格局入流年"
+            if result
+            else "命盤無掩擊迫格關囚對等格局入流年"
         ),
     }
 
 
 def bailiu_month_gua(taiyi, month: int | None = None) -> dict:
     """百六行月卦（卷二十）。"""
-    month = month if month is not None else config.lunar_date_d(
-        taiyi.year, taiyi.month, taiyi.day,
-    ).get("月", taiyi.month)
+    month = (
+        month
+        if month is not None
+        else config.lunar_date_d(
+            taiyi.year,
+            taiyi.month,
+            taiyi.day,
+        ).get("月", taiyi.month)
+    )
     if isinstance(month, str):
         month = {"正": 1, "一": 1, "十二": 12}.get(month, taiyi.month)
     year_num = taiyi.year_gua()[0]
@@ -669,8 +718,22 @@ def bailiu_day_gua(taiyi, day_gz: str | None = None, month: int | None = None) -
 
 def _extract_star_names(star_tokens: list[str]) -> set[str]:
     names = (
-        "主參", "客參", "主大", "客大", "始擊", "文昌", "計神", "小游",
-        "君基", "臣基", "民基", "五福", "飛符", "四神", "天乙", "地乙",
+        "主參",
+        "客參",
+        "主大",
+        "客大",
+        "始擊",
+        "文昌",
+        "計神",
+        "小游",
+        "君基",
+        "臣基",
+        "民基",
+        "五福",
+        "飛符",
+        "四神",
+        "天乙",
+        "地乙",
     )
     blob = "".join(star_tokens)
     return {n for n in names if n in blob}
@@ -736,13 +799,15 @@ def _gua_yao_schedule(gua_name: str, start_yao: int = 1, start_age: int = 1) -> 
         yang = bits[yao - 1]
         dur = 9 if yang else 6
         yao_name = (config._YAO_NAMES_YANG if yang else config._YAO_NAMES_YIN)[yao - 1]
-        schedule.append({
-            "爻": yao,
-            "爻名": yao_name,
-            "歲數": f"{age}-{age + dur - 1}",
-            "年限": dur,
-            "陽爻": yang,
-        })
+        schedule.append(
+            {
+                "爻": yao,
+                "爻名": yao_name,
+                "歲數": f"{age}-{age + dur - 1}",
+                "年限": dur,
+                "陽爻": yang,
+            }
+        )
         age += dur
     return schedule, age - 1
 
@@ -768,7 +833,9 @@ def _year_gua_at_age(taiyi, age: int) -> tuple[int, str]:
 def bailiu_rugua_xian(taiyi, sex: str, age: int | None = None) -> dict:
     """百六入卦限、流年卦限（卷二十）。"""
     if age is None:
-        age = config.calculateAge(_dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1))
+        age = config.calculateAge(
+            _dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1)
+        )
     birth_num, _ = taiyi.life_start_gua()
     birth_gua = _gua_name(birth_num)
     qi_gz = _shouqi_ganzhi(taiyi)
@@ -799,11 +866,7 @@ def bailiu_rugua_xian(taiyi, sex: str, age: int | None = None) -> dict:
             "直事爻": zhishi,
             "行限表": chushen_sched,
         },
-        "立業卦": (
-            {"卦": liye_gua, "行限表": liye_sched}
-            if liye_gua
-            else None
-        ),
+        "立業卦": ({"卦": liye_gua, "行限表": liye_sched} if liye_gua else None),
         "當前卦限": {
             "階段": phase,
             "卦": active_gua,
@@ -818,19 +881,23 @@ def bailiu_rugua_xian(taiyi, sex: str, age: int | None = None) -> dict:
             "百六限支": bl_zhi,
         },
         "要訣": (
-            f"出身{birth_gua}，"
-            f"{'立業' + liye_gua + '，' if liye_gua else ''}"
-            f"{age}歲流年{liunian_gua}{ln_yao_name}"
+            f"出身{birth_gua}，{'立業' + liye_gua + '，' if liye_gua else ''}{age}歲流年{liunian_gua}{ln_yao_name}"
         ),
     }
 
 
 def yangjiu_san_xian(
-    taiyi, sex: str, age: int | None = None, *, plate_ji: int = 4,
+    taiyi,
+    sex: str,
+    age: int | None = None,
+    *,
+    plate_ji: int = 4,
 ) -> dict:
     """陽九入三限所主災祥（卷二十：初1-25、中26-50、末51-75）。"""
     if age is None:
-        age = config.calculateAge(_dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1))
+        age = config.calculateAge(
+            _dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1)
+        )
     period = "初限" if age <= 25 else "中限" if age <= 50 else "末限"
     _, yj_zhi = _age_limit_branch(taiyi, sex, age, kind="陽九")
     stars = _stars_at_branch(taiyi, yj_zhi, plate_ji=plate_ji)
@@ -871,30 +938,33 @@ def star_wangxian_lun(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
                 songs = taiyi_life_dict.stars_twelve.get(star, [])
                 song = songs[zhi_idx] if zhi_idx < len(songs) else ""
                 wang = "旺" if br in STAR_WANG_ZHI.get(star, ()) else "平"
-                dugu.append({
-                    "宮": palace,
-                    "地支": br,
-                    "星": star,
-                    "等第": grade,
-                    "旺陷": wang,
-                    "論歌": song,
-                })
+                dugu.append(
+                    {
+                        "宮": palace,
+                        "地支": br,
+                        "星": star,
+                        "等第": grade,
+                        "旺陷": wang,
+                        "論歌": song,
+                    }
+                )
         if len(norm) >= 2:
             val_set = set("".join(norm))
             for key, text in twostars.items():
                 if set(key) <= val_set:
-                    tonggong.append({
-                        "宮": palace,
-                        "地支": br,
-                        "星組": key,
-                        "論歌": text,
-                    })
+                    tonggong.append(
+                        {
+                            "宮": palace,
+                            "地支": br,
+                            "星組": key,
+                            "論歌": text,
+                        }
+                    )
     return {
         "獨處諸星": dugu,
         "同宮論歌": tonggong,
         "要訣": (
-            f"獨處{len(dugu)}處，同宮{len(tonggong)}組"
-            + (f"；{dugu[0]['星']}獨處{dugu[0]['旺陷']}" if dugu else "")
+            f"獨處{len(dugu)}處，同宮{len(tonggong)}組" + (f"；{dugu[0]['星']}獨處{dugu[0]['旺陷']}" if dugu else "")
         ),
     }
 
@@ -906,12 +976,18 @@ def _stars_at_branch(taiyi, zhi: str, *, plate_ji: int = 4) -> list[str]:
 
 
 def zhao_xian_you_nian(
-    taiyi, sex: str, age: int | None = None, query_year: int | None = None, *,
+    taiyi,
+    sex: str,
+    age: int | None = None,
+    query_year: int | None = None,
+    *,
     plate_ji: int = 4,
 ) -> dict:
     """諸星照限游年歌（卷二十全文匹配）。"""
     if age is None:
-        age = config.calculateAge(_dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1))
+        age = config.calculateAge(
+            _dt.date(taiyi.year, taiyi.month, taiyi.day) if taiyi.year >= 1 else _dt.date(1, 1, 1)
+        )
     query_year = query_year or date.today().year
     limit_type, zhao_zhi = _age_limit_branch(taiyi, sex, age)
     you_zhi = config.gangzhi(query_year, 6, 15, 12, 0)[0][1]
@@ -931,14 +1007,19 @@ def zhao_xian_you_nian(
         "游年": {"年份": query_year, "地支": you_zhi, "星曜": you_stars},
         "星歌": hits,
         "要訣": (
-            f"{limit_type}限在{zhao_zhi}，{query_year}游年{you_zhi}；"
-            f"{hits[0]['歌訣'][:36]}…" if hits else "照限游年星稀，宜再審大限"
+            f"{limit_type}限在{zhao_zhi}，{query_year}游年{you_zhi}；{hits[0]['歌訣'][:36]}…"
+            if hits
+            else "照限游年星稀，宜再審大限"
         ),
     }
 
 
 def zonghe(
-    taiyi, sex: str, *, age: int | None = None, query_year: int | None = None,
+    taiyi,
+    sex: str,
+    *,
+    age: int | None = None,
+    query_year: int | None = None,
     plate_ji: int = 4,
 ) -> dict:
     """卷二十命法綜合。"""

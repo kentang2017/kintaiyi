@@ -131,8 +131,22 @@ def _normalize_stars(star_list):
 
 
 _STAR_NAMES_ORDERED = (
-    "主參", "客參", "主大", "客大", "始擊", "文昌", "計神", "小游",
-    "君基", "臣基", "民基", "五福", "飛符", "四神", "天乙", "地乙",
+    "主參",
+    "客參",
+    "主大",
+    "客大",
+    "始擊",
+    "文昌",
+    "計神",
+    "小游",
+    "君基",
+    "臣基",
+    "民基",
+    "五福",
+    "飛符",
+    "四神",
+    "天乙",
+    "地乙",
 )
 
 
@@ -167,13 +181,15 @@ def match_life(taiyi, sex: str, life: dict | None = None, *, plate_ji: int = 4) 
         if key in seen:
             return
         seen.add(key)
-        entries.append({
-            "鍵": key,
-            "賦名": title,
-            "正文": body,
-            "觸發宮": where,
-            "觸發星": sorted(stars_hit),
-        })
+        entries.append(
+            {
+                "鍵": key,
+                "賦名": title,
+                "正文": body,
+                "觸發宮": where,
+                "觸發星": sorted(stars_hit),
+            }
+        )
 
     for key, (title, body, need) in _ENTRIES.items():
         if key == "文計太乙" and need <= all_stars:

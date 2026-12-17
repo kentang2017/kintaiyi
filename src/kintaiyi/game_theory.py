@@ -254,9 +254,7 @@ def _simplex_lp(
     obj_offset = 0.0
     for i in range(n_var):
         mode, offset, _, _ = substitutions[i]
-        if mode == "shift":
-            obj_offset += c[i] * offset
-        elif mode == "flip":
+        if mode == "shift" or mode == "flip":
             obj_offset += c[i] * offset
 
     # --- 構建標準型表格 ---

@@ -52,8 +52,22 @@ SAN_XIAN_DUAN = {
 }
 
 _STAR_NAMES = (
-    "主參", "客參", "主大", "客大", "始擊", "文昌", "計神", "小游",
-    "君基", "臣基", "民基", "五福", "飛符", "四神", "天乙", "地乙",
+    "主參",
+    "客參",
+    "主大",
+    "客大",
+    "始擊",
+    "文昌",
+    "計神",
+    "小游",
+    "君基",
+    "臣基",
+    "民基",
+    "五福",
+    "飛符",
+    "四神",
+    "天乙",
+    "地乙",
 )
 
 _JI_STARS = frozenset({"五福", "君基", "臣基", "民基", "文昌", "計神"})
@@ -106,12 +120,14 @@ def match_zhao_you_songs(
         if text in seen:
             continue
         seen.add(text)
-        hits.append({
-            "星": "、".join(rule["stars"]),
-            "照限": in_zhao,
-            "游年": in_you,
-            "歌訣": text,
-        })
+        hits.append(
+            {
+                "星": "、".join(rule["stars"]),
+                "照限": in_zhao,
+                "游年": in_you,
+                "歌訣": text,
+            }
+        )
     return hits
 
 

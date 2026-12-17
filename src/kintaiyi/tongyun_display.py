@@ -27,9 +27,7 @@ def tongyun_summary_lines(ttext: dict | None, *, limit: int = 4) -> list[str]:
             lines.append(_clip(f"入爻·{duan}", 52))
         lz = v12.get("流年直卦") or {}
         if lz.get("直卦"):
-            lines.append(
-                f"流年·{lz.get('干支', '')}{lz['直卦']}{lz.get('爻名', '')}"
-            )
+            lines.append(f"流年·{lz.get('干支', '')}{lz['直卦']}{lz.get('爻名', '')}")
         bg = v12.get("變卦納甲") or {}
         if bg.get("變卦"):
             lines.append(f"變卦·{bg.get('本卦', '')}→{bg['變卦']}")

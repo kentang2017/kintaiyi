@@ -23,28 +23,48 @@ _CE_CE = {
 }
 
 _YAO_GAN_FENYE = {
-    "甲": "東兵·齊", "乙": "東夷·宋", "丙": "南楚·吳", "丁": "蠻夷",
-    "戊": "中原", "己": "豫州", "庚": "正西·秦", "辛": "梁益·西戎",
-    "壬": "燕冀", "癸": "北狄",
+    "甲": "東兵·齊",
+    "乙": "東夷·宋",
+    "丙": "南楚·吳",
+    "丁": "蠻夷",
+    "戊": "中原",
+    "己": "豫州",
+    "庚": "正西·秦",
+    "辛": "梁益·西戎",
+    "壬": "燕冀",
+    "癸": "北狄",
 }
 _YAO_ZHI_FENYE = {
-    "子": "齊", "丑": "吳", "寅": "燕", "卯": "宋", "辰": "鄭", "巳": "楚",
-    "午": "周", "未": "秦", "申": "晉", "酉": "趙", "戌": "魯", "亥": "衛",
+    "子": "齊",
+    "丑": "吳",
+    "寅": "燕",
+    "卯": "宋",
+    "辰": "鄭",
+    "巳": "楚",
+    "午": "周",
+    "未": "秦",
+    "申": "晉",
+    "酉": "趙",
+    "戌": "魯",
+    "亥": "衛",
 }
 
 
-def _bagua_at(order: tuple[str, ...], quotient: int, remainder: int,
-              cycle_years: int) -> tuple[str, int, int]:
+def _bagua_at(order: tuple[str, ...], quotient: int, remainder: int, cycle_years: int) -> tuple[str, int, int]:
     idx = quotient if quotient else len(order)
     years = remainder or cycle_years
     return order[idx - 1], idx, years
 
 
 _TRIGRAM_BITS = {
-    "乾": (True, True, True), "兌": (True, True, False),
-    "離": (True, False, True), "震": (True, False, False),
-    "巽": (False, True, True), "坎": (False, True, False),
-    "艮": (False, False, True), "坤": (False, False, False),
+    "乾": (True, True, True),
+    "兌": (True, True, False),
+    "離": (True, False, True),
+    "震": (True, False, False),
+    "巽": (False, True, True),
+    "坎": (False, True, False),
+    "艮": (False, False, True),
+    "坤": (False, False, False),
 }
 
 
@@ -194,8 +214,7 @@ def yangjiu_xian(taiyi_acumyear: int) -> dict:
         "入限年數": years_in if rem_big % 456 else 456,
         "臨數終": at_end,
         "斷語": (
-            "陽窮於九，極則災變；宜修政修禳、偃兵息民"
-            if at_end else f"陽九小限第{small_idx + 1}元，入限{years_in}年"
+            "陽窮於九，極則災變；宜修政修禳、偃兵息民" if at_end else f"陽九小限第{small_idx + 1}元，入限{years_in}年"
         ),
         "要訣": "四千五百六十年為大限之極，四百五十六年為小限之極",
     }
@@ -214,8 +233,7 @@ def bailiu_xian(taiyi_acumyear: int) -> dict:
         "入限年數": years_in if rem_big % 288 else 288,
         "臨數終": at_end,
         "斷語": (
-            "陰窮於六，厄會水旱；宜薄賦省刑、修德應天"
-            if at_end else f"百六小限第{small_idx + 1}元，入限{years_in}年"
+            "陰窮於六，厄會水旱；宜薄賦省刑、修德應天" if at_end else f"百六小限第{small_idx + 1}元，入限{years_in}年"
         ),
         "要訣": "四千三百二十年為大限之極，二百八十八年為小限之極",
     }
@@ -271,11 +289,7 @@ def yinyang_jiu_e(taiyi_acumyear: int) -> dict:
             "水旱": water_drought,
         },
         "臨災年": at_disaster,
-        "斷語": (
-            f"{name}：{water_drought}{e_years}年"
-            if at_disaster else
-            f"{name}，距災終{years_to}年"
-        ),
+        "斷語": (f"{name}：{water_drought}{e_years}年" if at_disaster else f"{name}，距災終{years_to}年"),
         "要訣": "九會九厄，五陽主旱、四陰主水；總合四千六百十七策起元",
     }
 
@@ -373,8 +387,12 @@ def guozheng_bianyi(year_zhi: str) -> dict:
     # 六神所臨：以呂申加年支，年支上神為基準
     # 各神在十六神序中的固定位置
     _GOD_CHEN = {
-        "太簇": "酉", "太陽": "巳", "陰主": "戌",
-        "地主": "子", "武德": "申", "大義": "亥",
+        "太簇": "酉",
+        "太陽": "巳",
+        "陰主": "戌",
+        "地主": "子",
+        "武德": "申",
+        "大義": "亥",
     }
     six_gods = {}
     for god, chen in _GOD_CHEN.items():
@@ -422,8 +440,18 @@ def suizhong_zaifa(year_zhi: str, hegod_zhi: str, skyeyes_chen: str) -> dict:
 
     # 十六神→月份對照（子=十一月，丑=十二月，寅=正月...）
     _CHEN_MONTH = {
-        "子": 11, "丑": 12, "寅": 1, "卯": 2, "辰": 3, "巳": 4,
-        "午": 5, "未": 6, "申": 7, "酉": 8, "戌": 9, "亥": 10,
+        "子": 11,
+        "丑": 12,
+        "寅": 1,
+        "卯": 2,
+        "辰": 3,
+        "巳": 4,
+        "午": 5,
+        "未": 6,
+        "申": 7,
+        "酉": 8,
+        "戌": 9,
+        "亥": 10,
     }
     zai_month = _CHEN_MONTH.get(zai_chen)
     # 衝處
@@ -529,12 +557,26 @@ def lishu_changduan(taiyi_acumyear: int, enzhi_year: int | None = None) -> dict:
 
 # 卷九「居安之代歷數之期」雲氣占卜法（OCR line 4919-4926）
 _YUNQI_COLOR = {
-    "黃": {"五行": "土", "數": 5}, "白": {"五行": "金", "數": 9},
-    "青": {"五行": "木", "數": 8}, "黑": {"五行": "水", "數": 6}, "紅": {"五行": "火", "數": 7},
+    "黃": {"五行": "土", "數": 5},
+    "白": {"五行": "金", "數": 9},
+    "青": {"五行": "木", "數": 8},
+    "黑": {"五行": "水", "數": 6},
+    "紅": {"五行": "火", "數": 7},
 }
 _GAN_NUM = {"甲": 9, "乙": 8, "丙": 7, "丁": 6, "戊": 5, "己": 4, "庚": 8, "辛": 7, "壬": 6, "癸": 5}
 _ZHI_NUM = {"子": 9, "丑": 8, "寅": 7, "卯": 6, "辰": 5, "巳": 4, "午": 9, "未": 8, "申": 7, "酉": 6, "戌": 5, "亥": 4}
-_GAN_WUXING = {"甲": "木", "乙": "木", "丙": "火", "丁": "火", "戊": "土", "己": "土", "庚": "金", "辛": "金", "壬": "水", "癸": "水"}
+_GAN_WUXING = {
+    "甲": "木",
+    "乙": "木",
+    "丙": "火",
+    "丁": "火",
+    "戊": "土",
+    "己": "土",
+    "庚": "金",
+    "辛": "金",
+    "壬": "水",
+    "癸": "水",
+}
 _WX_SHENG = {"木": "火", "火": "土", "土": "金", "金": "水", "水": "木"}
 _WX_KE = {"木": "土", "土": "水", "水": "火", "火": "金", "金": "木"}
 
@@ -565,8 +607,13 @@ def yunqi_zhanbo(yunqi_color: str, day_gan: str, day_zhi: str) -> dict:
     else:
         duan = "雲與日無生剋，當視旺相休囚"
     return {
-        "雲氣": yunqi_color, "雲氣五行": yq_wx, "雲氣數": yq_num,
-        "日干": day_gan, "日支": day_zhi, "日干支數": day_num, "斷語": duan,
+        "雲氣": yunqi_color,
+        "雲氣五行": yq_wx,
+        "雲氣數": yq_num,
+        "日干": day_gan,
+        "日支": day_zhi,
+        "日干支數": day_num,
+        "斷語": duan,
         "要訣": "雲生日多子、雲生辰多女、雲克日絕嗣；陰雲位不久，五色雲綿遠壽昌",
     }
 
@@ -623,6 +670,7 @@ def gong_kongwang_duan(taiyi, sex: str, *, plate_ji: int = 4) -> dict:
 
     # 身宮
     from .shiti_jinfu import _life_core  # noqa: PLC0415
+
     shen_zhi = _life_core(taiyi, sex)["安身宮"]
     shen_palace = palace_map.get(shen_zhi, "")
     shen_tokens = palaces.get(shen_palace, [])
@@ -656,6 +704,7 @@ def xiaoyou_xingyao_zai(taiyi_acumyear: int) -> dict:
     najia = None
     if gua in config._KING_WEN_64:
         from .tongyun_extras import najia_for_yao  # noqa: PLC0415
+
         najia = najia_for_yao(gua, yao)
     gan_zhi = najia["納甲"] if najia else ""
     gan, zhi = (gan_zhi[0], gan_zhi[1]) if len(gan_zhi) >= 2 else ("", "")
@@ -679,14 +728,10 @@ def xiaoyou_xingyao_zai(taiyi_acumyear: int) -> dict:
 
 def ce_reference_table() -> list[dict]:
     """四象之策立成（卷九）。"""
-    return [
-        {"八卦": gua, "四象": ce, "策數": num}
-        for gua, (ce, num) in _CE_CE.items()
-    ]
+    return [{"八卦": gua, "四象": ce, "策數": num} for gua, (ce, num) in _CE_CE.items()]
 
 
-def zonghe(taiyi_acumyear: int, year: int | None = None,
-                month: int = 1, day: int = 15) -> dict:
+def zonghe(taiyi_acumyear: int, year: int | None = None, month: int = 1, day: int = 15) -> dict:
     """卷九綜合：大小遊軌運、重卦策數、陽九百六限數。"""
     nei_dy = dayou_nei_gua(taiyi_acumyear)
     wai_dy = dayou_wai_gua(taiyi_acumyear)

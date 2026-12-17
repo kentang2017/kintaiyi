@@ -70,7 +70,13 @@ def test_junguo_message_states_missing_triad_means_not_recommended():
 def test_shiji_zhanshi_door_and_calc_messages(three_doors, five_gens, harmonious, expected_message):
     home_cal, away_cal = (2, 4) if harmonious else (2, 3)
     result = config.shiji_zhanshi(
-        1, "子", "", three_doors, five_gens, home_cal, away_cal,
+        1,
+        "子",
+        "",
+        three_doors,
+        five_gens,
+        home_cal,
+        away_cal,
     )
     messages = result["諸事"]
     if expected_message is None:

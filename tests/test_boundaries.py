@@ -15,6 +15,7 @@ from kintaiyi.kintaiyi import Taiyi
 
 # ---------------------------------------------------------------- input validation
 
+
 def test_leap_day_is_accepted():
     assert isinstance(Taiyi(2024, 2, 29, 12, 0).pan(0, 0), dict)
 
@@ -62,6 +63,7 @@ def test_invalid_ji_style_or_method_raises_value_error(ji_style, method):
 
 # ---------------------------------------------------------------- day rollover
 
+
 @pytest.mark.parametrize(
     "day",
     [dt.date(2026, 1, 31), dt.date(2026, 2, 28), dt.date(2024, 2, 29), dt.date(2026, 12, 31)],
@@ -76,6 +78,7 @@ def test_23h_uses_next_day_pillar(day):
 
 
 # ---------------------------------------------------------------- solar terms
+
 
 def test_year_pillar_changes_at_lichun_instant():
     """立春 2026 is at 04:01:51 on 2026-02-04 (pan path: config.gangzhi)."""
@@ -104,6 +107,7 @@ def test_winter_solstice_2026_date():
 
 
 # ---------------------------------------------------------------- CLI input resolution
+
 
 def test_cli_missing_fields_are_rejected():
     with pytest.raises(typer.BadParameter, match="Missing date/time fields: month, day, hour, minute"):
